@@ -1,0 +1,1238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Student Loan &amp; PSLF Ledger</title>
+<style>
+  :root {
+    --bg: #f4f5f7;
+    --surface: #ffffff;
+    --surface-subtle: #f8f9fb;
+    --ink: #111827;
+    --muted: #4b5563;
+    --border: #dfe3e8;
+    --border-strong: #c4cbd4;
+    --accent: #1d4ed8;
+    --accent-hover: #1e40af;
+    --accent-soft: #eff6ff;
+    --ok: #15803d;
+    --ok-soft: #ecfdf3;
+    --info: #0369a1;
+    --info-soft: #f0f9ff;
+    --warn: #b45309;
+    --warn-soft: #fffbeb;
+    --crit: #b91c1c;
+    --crit-soft: #fef2f2;
+    --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", system-ui, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    --text-h2: 1.125rem;
+    --text-body: 0.875rem;
+    --text-sm: 0.8125rem;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--bg); color: var(--ink); font-family: var(--font-sans); font-size: var(--text-body); line-height: 1.5; }
+  .num { font-variant-numeric: tabular-nums; text-align: right; }
+  .tabular { font-variant-numeric: tabular-nums; }
+
+  /* Top Header Bar */
+  header.topbar {
+    position: sticky; top: 0; z-index: 40;
+    background: var(--surface); border-bottom: 1px solid var(--border);
+    padding: 0 24px; height: 60px;
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  }
+  .brand {
+    font-size: 1.1875rem; font-weight: 700; letter-spacing: -0.02em; color: var(--ink);
+    white-space: nowrap;
+  }
+  .topbar-center { display: flex; align-items: center; gap: 16px; flex-wrap: nowrap; overflow-x: auto; }
+  .segmented {
+    display: inline-flex; background: var(--bg); border: 1px solid var(--border);
+    border-radius: 8px; padding: 3px; gap: 2px;
+  }
+  .segmented button {
+    border: none; background: transparent; color: var(--muted);
+    font: inherit; font-weight: 600; padding: 5px 14px; border-radius: 6px; cursor: pointer;
+    transition: background-color 160ms cubic-bezier(0.22, 1, 0.36, 1), color 160ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .segmented button:hover { color: var(--ink); }
+  .segmented button.active { background: var(--surface); color: var(--ink); box-shadow: 0 1px 2px rgba(17,24,39,0.08); }
+
+  .topbar-actions { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+  .btn {
+    border: 1px solid var(--border-strong); background: var(--surface); color: var(--ink);
+    font: inherit; font-weight: 600; padding: 6px 12px; border-radius: 6px; cursor: pointer;
+    transition: background-color 160ms cubic-bezier(0.22, 1, 0.36, 1), border-color 160ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .btn:hover { background: var(--surface-subtle); border-color: #9ca3af; }
+  .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+  .btn-primary {
+    background: var(--accent); border-color: var(--accent); color: #ffffff;
+  }
+  .btn-primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+
+  /* Workspace Sub-Nav */
+  nav.tabbar {
+    background: var(--surface); border-bottom: 1px solid var(--border);
+    padding: 0 24px; display: flex; gap: 4px; overflow-x: auto;
+  }
+  nav.tabbar button {
+    border: none; background: transparent; color: var(--muted);
+    font: inherit; font-weight: 600; padding: 12px 14px; cursor: pointer;
+    border-bottom: 2px solid transparent; margin-bottom: -1px; white-space: nowrap;
+    transition: color 160ms cubic-bezier(0.22, 1, 0.36, 1), border-color 160ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  nav.tabbar button:hover { color: var(--ink); }
+  nav.tabbar button.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+  /* Main Container */
+  main { max-width: 1440px; margin: 0 auto; padding: 20px 24px 48px; }
+
+  /* Feedback Banner */
+  #action-banner {
+    display: none; margin-bottom: 16px; padding: 12px 16px; border-radius: 8px;
+    border: 1px solid var(--border); background: var(--surface);
+  }
+  #action-banner.show { display: block; }
+  #action-banner.ok { background: var(--ok-soft); border-color: #bbf7d0; color: #14532d; }
+  #action-banner.warn { background: var(--warn-soft); border-color: #fde68a; color: #78350f; }
+  #action-banner.crit { background: var(--crit-soft); border-color: #fecaca; color: #7f1d1d; }
+  .banner-head { display: flex; justify-content: space-between; align-items: center; font-weight: 600; }
+  .banner-close { border: none; background: transparent; font-size: 16px; cursor: pointer; color: inherit; padding: 0 4px; }
+  .banner-list { margin: 8px 0 0; padding-left: 18px; }
+
+  /* Metric Strip */
+  .metrics {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 1px; background: var(--border); border: 1px solid var(--border);
+    border-radius: 8px; overflow: hidden; margin-bottom: 20px;
+  }
+  .metric { background: var(--surface); padding: 14px 16px; }
+  .metric-label { font-size: var(--text-sm); color: var(--muted); font-weight: 500; }
+  .metric-val { font-size: 1.5rem; font-weight: 700; letter-spacing: -0.02em; margin-top: 2px; font-variant-numeric: tabular-nums; }
+  .metric-sub { font-size: var(--text-sm); color: var(--muted); margin-top: 2px; font-variant-numeric: tabular-nums; }
+
+  /* Sections */
+  section.panel {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 8px;
+    padding: 18px 20px; margin-bottom: 20px;
+  }
+  .panel-header {
+    display: flex; justify-content: space-between; align-items: center; gap: 12px;
+    flex-wrap: wrap; margin-bottom: 14px;
+  }
+  h2 { margin: 0; font-size: var(--text-h2); font-weight: 700; letter-spacing: -0.015em; }
+  h3 { margin: 0 0 10px; font-size: var(--text-body); font-weight: 700; }
+
+  /* Tables */
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: var(--text-sm); }
+  th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; background: var(--surface-subtle); white-space: nowrap; }
+  tbody tr:last-child td { border-bottom: none; }
+  tbody tr:hover { background: #fafbfc; }
+  .empty-row { text-align: center; color: var(--muted); padding: 24px 12px; }
+
+  /* Semantic Status Cells (strictly inside tables / audit status) */
+  .st { display: inline-block; padding: 2px 8px; border-radius: 4px; font-weight: 600; font-size: var(--text-sm); white-space: nowrap; }
+  .st-ok { background: var(--ok-soft); color: var(--ok); }
+  .st-info { background: var(--info-soft); color: var(--info); }
+  .st-warn { background: var(--warn-soft); color: var(--warn); }
+  .st-crit { background: var(--crit-soft); color: var(--crit); }
+  .st-muted { background: var(--bg); color: var(--muted); }
+
+  /* Alert Rows */
+  .alert-row {
+    display: flex; align-items: baseline; gap: 10px;
+    padding: 9px 12px; border-bottom: 1px solid var(--border); font-size: var(--text-sm);
+  }
+  .alert-row:last-child { border-bottom: none; }
+  .alert-cat { font-weight: 600; color: var(--muted); white-space: nowrap; }
+
+  /* Progress Bars */
+  .bar-track {
+    position: relative; height: 8px; background: var(--bg); border-radius: 4px;
+    overflow: hidden; min-width: 160px; margin-bottom: 4px;
+  }
+  .bar-exp { position: absolute; inset: 0 auto 0 0; background: #93c5fd; }
+  .bar-fsa { position: absolute; inset: 0 auto 0 0; background: var(--accent); }
+
+  /* Links inside tables */
+  .link-btn {
+    border: none; background: transparent; color: var(--accent); font: inherit; font-weight: 600;
+    padding: 0; cursor: pointer; text-decoration: none;
+  }
+  .link-btn:hover { text-decoration: underline; }
+
+  /* PSLF 120-Month Matrix */
+  .matrix-controls { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  select, input[type="text"], input[type="date"], textarea {
+    font: inherit; color: var(--ink); background: var(--surface);
+    border: 1px solid var(--border-strong); border-radius: 6px; padding: 6px 10px;
+  }
+  select:focus, input:focus, textarea:focus { outline: 2px solid var(--accent-soft); border-color: var(--accent); }
+
+  .legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: var(--text-sm); color: var(--muted); margin-bottom: 12px; }
+  .legend-item { display: inline-flex; align-items: center; gap: 6px; }
+  .swatch { width: 12px; height: 12px; border-radius: 3px; display: inline-block; border: 1px solid rgba(0,0,0,0.08); }
+
+  .pslf-matrix { width: 100%; border-collapse: separate; border-spacing: 4px; table-layout: fixed; }
+  .pslf-matrix th { background: transparent; border: none; text-align: center; padding: 4px; font-weight: 600; color: var(--muted); }
+  .pslf-matrix th.yr-col { width: 64px; text-align: left; }
+  .pslf-cell {
+    height: 36px; border-radius: 5px; text-align: center; vertical-align: middle;
+    font-size: var(--text-sm); font-weight: 600; cursor: pointer; border: 1px solid transparent;
+    transition: transform 140ms cubic-bezier(0.22, 1, 0.36, 1), border-color 140ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .pslf-cell:hover { transform: translateY(-1px); border-color: var(--ink); }
+  .pslf-cell.selected { outline: 2px solid var(--ink); outline-offset: 1px; }
+  .cell-empty { background: var(--surface-subtle); color: #9ca3af; cursor: default; }
+  .cell-empty:hover { transform: none; border-color: transparent; }
+  .cell-qual { background: #dcfce7; color: #166534; }
+  .cell-ecf { background: #e0f2fe; color: #075985; }
+  .cell-buyback { background: #fef3c7; color: #92400e; }
+  .cell-discrep { background: #fee2e2; color: #991b1b; }
+  .cell-inelig { background: #e5e7eb; color: #374151; }
+  .cell-unknown { background: #f3f4f6; color: #4b5563; }
+
+  .month-detail {
+    margin-top: 16px; border-top: 1px solid var(--border); padding-top: 16px;
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px;
+  }
+  .kv-list { margin: 0; display: grid; grid-template-columns: 140px 1fr; gap: 6px 10px; font-size: var(--text-sm); }
+  .kv-list dt { color: var(--muted); }
+  .kv-list dd { margin: 0; font-weight: 500; word-break: break-word; }
+
+  /* Split-Screen Evidence Auditor */
+  .auditor-layout {
+    display: grid; grid-template-columns: 340px 1fr; gap: 16px; align-items: start;
+  }
+  .doc-queue {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 8px;
+    overflow: hidden; display: flex; flex-direction: column; max-height: calc(100vh - 180px);
+  }
+  .queue-controls { padding: 12px; border-bottom: 1px solid var(--border); display: flex; flex-direction: column; gap: 8px; }
+  .queue-list { overflow-y: auto; flex: 1; }
+  .queue-item {
+    padding: 10px 12px; border-bottom: 1px solid var(--border); cursor: pointer;
+    transition: background-color 140ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .queue-item:hover { background: var(--surface-subtle); }
+  .queue-item.active { background: var(--accent-soft); border-left: 3px solid var(--accent); padding-left: 9px; }
+  .queue-item-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-weight: 600; font-size: var(--text-sm); }
+  .queue-item-name { font-size: var(--text-sm); color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-top: 2px; }
+
+  .auditor-pane {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 8px;
+    overflow: hidden;
+  }
+  .auditor-split {
+    display: grid; grid-template-columns: 1.25fr 1fr; min-height: 620px;
+  }
+  .preview-col {
+    border-right: 1px solid var(--border); display: flex; flex-direction: column;
+    background: #eef0f3;
+  }
+  .preview-bar {
+    background: var(--surface-subtle); border-bottom: 1px solid var(--border);
+    padding: 8px 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px;
+  }
+  .preview-stage { flex: 1; min-height: 540px; display: flex; flex-direction: column; }
+  .preview-stage iframe { width: 100%; height: 640px; border: none; background: #ffffff; }
+  .preview-stage img { max-width: 100%; height: auto; display: block; margin: 0 auto; background: #ffffff; }
+  .ocr-pre {
+    margin: 0; padding: 14px; font-family: var(--font-mono); font-size: 12.5px; line-height: 1.5;
+    white-space: pre-wrap; word-break: break-word; background: #ffffff; color: var(--ink);
+    max-height: 640px; overflow-y: auto; flex: 1;
+  }
+  .form-col { padding: 16px 18px; display: flex; flex-direction: column; gap: 12px; overflow-y: auto; max-height: 700px; }
+  .field-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .field { display: flex; flex-direction: column; gap: 4px; font-size: var(--text-sm); }
+  .field.full { grid-column: 1 / -1; }
+  .field label { color: var(--muted); font-weight: 600; }
+  .field textarea { min-height: 78px; resize: vertical; }
+  .form-actions { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; padding-top: 6px; border-top: 1px solid var(--border); }
+  .citations-box { border-top: 1px solid var(--border); padding-top: 12px; font-size: var(--text-sm); }
+  .citation-item { padding: 6px 0; border-bottom: 1px solid var(--border); }
+  .citation-item:last-child { border-bottom: none; }
+
+  /* Inbox strip inside Overview */
+  .inbox-bar {
+    display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+    padding: 12px 16px; background: var(--surface-subtle); border: 1px solid var(--border);
+    border-radius: 8px; margin-bottom: 20px; font-size: var(--text-sm);
+  }
+  .inbox-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+
+  .hidden { display: none !important; }
+
+  @media (max-width: 1060px) {
+    .auditor-layout { grid-template-columns: 1fr; }
+    .doc-queue { max-height: 280px; }
+    .auditor-split { grid-template-columns: 1fr; }
+    .preview-col { border-right: none; border-bottom: 1px solid var(--border); }
+  }
+  @media (max-width: 720px) {
+    header.topbar { padding: 0 14px; height: auto; padding-top: 10px; padding-bottom: 10px; flex-wrap: wrap; }
+    main { padding: 14px; }
+    .field-grid { grid-template-columns: 1fr; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; }
+  }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">Student Loan &amp; PSLF Ledger</div>
+  <div class="topbar-center">
+    <div id="borrower-switcher" class="segmented" role="tablist" aria-label="Borrower selector"></div>
+  </div>
+  <div class="topbar-actions">
+    <button class="btn" id="btn-verify" type="button">Verify integrity</button>
+    <button class="btn btn-primary" id="btn-refresh" type="button">Refresh</button>
+  </div>
+</header>
+
+<nav id="borrower-tabs" class="tabbar hidden" role="tablist" aria-label="Audit views">
+  <button type="button" data-tab="overview" class="active">Overview &amp; alerts</button>
+  <button type="button" data-tab="pslf">PSLF 120-month grid</button>
+  <button type="button" data-tab="evidence">Evidence auditor</button>
+  <button type="button" data-tab="payments">Payments &amp; statuses</button>
+  <button type="button" data-tab="nslds">NSLDS snapshots</button>
+  <button type="button" data-tab="disputes">Disputes &amp; packets</button>
+</nav>
+
+<main>
+  <div id="action-banner" role="status" aria-live="polite">
+    <div class="banner-head">
+      <span id="banner-title"></span>
+      <button class="banner-close" type="button" onclick="hideBanner()" aria-label="Dismiss">&times;</button>
+    </div>
+    <div id="banner-body"></div>
+  </div>
+
+  <!-- HOUSEHOLD VIEW -->
+  <div id="view-household"></div>
+
+  <!-- BORROWER VIEWS -->
+  <div id="view-overview" class="hidden"></div>
+  <div id="view-pslf" class="hidden"></div>
+  <div id="view-evidence" class="hidden"></div>
+  <div id="view-payments" class="hidden"></div>
+  <div id="view-nslds" class="hidden"></div>
+  <div id="view-disputes" class="hidden"></div>
+</main>
+
+<script>
+const CSRF_TOKEN = "{{CSRF_TOKEN}}";
+const MONTHS = ["01","02","03","04","05","06","07","08","09","10","11","12"];
+const MONTH_NAMES = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+
+const state = {
+  mode: "household", // "household" or borrower id
+  tab: "overview",
+  household: null,
+  borrowerData: null,
+  selectedLoan: "",
+  selectedMonth: null,
+  docFilterStatus: "all",
+  docSearch: "",
+  selectedDocId: "",
+  docDetail: null,
+  previewTab: "file", // "file" or "ocr"
+};
+
+function esc(v) {
+  return String(v == null ? "" : v)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+// For values passed into inline handlers: JSON-encode for the JS string, THEN HTML-escape for the
+// attribute. (HTML entities are decoded before the handler runs, so esc() alone can't protect JS strings.)
+function jsArg(v) {
+  return esc(JSON.stringify(String(v == null ? "" : v)));
+}
+
+function fmtMoney(n) {
+  const num = Number(n || 0);
+  return "$" + num.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+function showBanner(kind, title, lines) {
+  const el = document.getElementById("action-banner");
+  el.className = "show " + (kind || "ok");
+  document.getElementById("banner-title").textContent = title;
+  const body = document.getElementById("banner-body");
+  if (!lines || !lines.length) {
+    body.innerHTML = "";
+  } else {
+    body.innerHTML = "<ul class='banner-list'>" + lines.map(l => "<li>" + esc(l) + "</li>").join("") + "</ul>";
+  }
+}
+
+function hideBanner() {
+  document.getElementById("action-banner").className = "";
+}
+
+async function apiGet(url) {
+  const res = await fetch(url, { cache: "no-store", headers: { "X-Loanctl-Token": CSRF_TOKEN } });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || ("HTTP " + res.status));
+  return data;
+}
+
+async function apiPost(url, payload) {
+  const res = await fetch(url, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "X-Loanctl-Token": CSRF_TOKEN,
+    },
+    body: JSON.stringify(payload || {}),
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || ("HTTP " + res.status));
+  return data;
+}
+
+function statusPill(text, tone) {
+  return `<span class="st st-${tone}">${esc(text)}</span>`;
+}
+
+function reviewTone(rs) {
+  const v = (rs || "raw").toLowerCase();
+  if (v === "verified") return "ok";
+  if (v === "cataloged") return "info";
+  return "warn";
+}
+
+function renderDocLinks(refsStr) {
+  if (!refsStr) return "<span style='color:var(--muted)'>None</span>";
+  const ids = refsStr.split(/[;,]+/).map(s => s.trim()).filter(Boolean);
+  if (!ids.length) return "<span style='color:var(--muted)'>None</span>";
+  return ids.map(id => `<button type="button" class="link-btn tabular" onclick="openDocAuditor(${jsArg(id)})">${esc(id)}</button>`).join(", ");
+}
+
+async function loadHousehold() {
+  state.household = await apiGet("/api/household");
+  renderSwitcher();
+  if (state.mode === "household") {
+    renderHouseholdView();
+  }
+}
+
+async function loadBorrower(bid) {
+  state.borrowerData = await apiGet(`/api/borrowers/${encodeURIComponent(bid)}/overview`);
+  const loans = state.borrowerData.summary.loans || [];
+  if (!state.selectedLoan || !loans.some(l => l.loan_id === state.selectedLoan)) {
+    state.selectedLoan = loans.length ? loans[0].loan_id : "";
+    state.selectedMonth = null;
+  }
+  const docs = state.borrowerData.summary.documents || [];
+  if (state.selectedDocId && !docs.some(d => d.doc_id === state.selectedDocId)) {
+    state.selectedDocId = "";
+    state.docDetail = null;
+  }
+  renderActiveView();
+}
+
+function renderSwitcher() {
+  const sw = document.getElementById("borrower-switcher");
+  const borrowers = (state.household && state.household.borrowers) || [];
+  const items = [];
+  if (borrowers.length > 1) {
+    items.push({ id: "household", label: "Household" });
+  }
+  for (const b of borrowers) {
+    items.push({ id: b.id, label: b.label });
+  }
+  if (borrowers.length === 1 && state.mode === "household") {
+    state.mode = borrowers[0].id;
+  }
+  sw.innerHTML = items.map(it =>
+    `<button type="button" class="${state.mode === it.id ? "active" : ""}" onclick="selectMode(${jsArg(it.id)})">${esc(it.label)}</button>`
+  ).join("");
+
+  const tabbar = document.getElementById("borrower-tabs");
+  tabbar.classList.toggle("hidden", state.mode === "household");
+  document.getElementById("btn-verify").classList.toggle("hidden", state.mode === "household");
+}
+
+async function selectMode(mode) {
+  hideBanner();
+  state.mode = mode;
+  state.selectedMonth = null;
+  state.selectedDocId = "";
+  state.docDetail = null;
+  renderSwitcher();
+  if (mode === "household") {
+    await loadHousehold();
+    renderActiveView();
+  } else {
+    await loadBorrower(mode);
+  }
+}
+
+function selectTab(tab) {
+  state.tab = tab;
+  document.querySelectorAll("#borrower-tabs button").forEach(b => {
+    b.classList.toggle("active", b.dataset.tab === tab);
+  });
+  renderActiveView();
+}
+
+function renderActiveView() {
+  const views = ["household", "overview", "pslf", "evidence", "payments", "nslds", "disputes"];
+  for (const v of views) {
+    document.getElementById("view-" + v).classList.add("hidden");
+  }
+  if (state.mode === "household") {
+    document.getElementById("view-household").classList.remove("hidden");
+    renderHouseholdView();
+    return;
+  }
+  document.getElementById("view-" + state.tab).classList.remove("hidden");
+  if (!state.borrowerData) return;
+  if (state.tab === "overview") renderOverview();
+  else if (state.tab === "pslf") renderPslfGrid();
+  else if (state.tab === "evidence") renderEvidenceAuditor();
+  else if (state.tab === "payments") renderPaymentsView();
+  else if (state.tab === "nslds") renderNsldsView();
+  else if (state.tab === "disputes") renderDisputesView();
+}
+
+function renderHouseholdView() {
+  const el = document.getElementById("view-household");
+  if (!state.household) return;
+  const t = state.household.totals;
+  const borrowers = state.household.borrowers || [];
+
+  const rowsHtml = borrowers.map(b => {
+    const k = b.kpis;
+    const identity = (b.profile && b.profile.nslds_first_name)
+      ? `${b.profile.nslds_first_name} ${b.profile.nslds_last_name || ""}`.trim()
+      : "Not set";
+    return `<tr>
+      <td><strong>${esc(b.label)}</strong><div style="color:var(--muted)">Identity: ${esc(identity)}</div></td>
+      <td class="num">${k.active_loan_count}</td>
+      <td class="num">${fmtMoney(k.total_active_balance)}</td>
+      <td class="num">${k.max_fsa_qualifying} / 120</td>
+      <td class="num">${k.discrepancy_month_rows ? statusPill(k.discrepancy_month_rows, "crit") : "0"}</td>
+      <td class="num">${k.buyback_candidate_rows}</td>
+      <td class="num">${k.unreviewed_raw_documents ? statusPill(k.unreviewed_raw_documents + " raw", "warn") : k.total_documents}</td>
+      <td class="num">${b.inbox_new} new, ${b.inbox_backlog} backlog</td>
+      <td><button type="button" class="link-btn" onclick="selectMode(${jsArg(b.id)})">Open vault</button></td>
+    </tr>`;
+  }).join("");
+
+  const allAlerts = [];
+  for (const b of borrowers) {
+    for (const a of (b.alerts || [])) {
+      allAlerts.push({ borrower: b.label, ...a });
+    }
+  }
+  const alertsHtml = allAlerts.length
+    ? allAlerts.map(a => `<div class="alert-row">
+        ${statusPill(a.severity, a.severity === "CRITICAL" ? "crit" : "warn")}
+        <span class="alert-cat">${esc(a.borrower)} / ${esc(a.category)}</span>
+        <span>${esc(a.message)}</span>
+      </div>`).join("")
+    : `<div class="empty-row">No active audit alerts across household vaults.</div>`;
+
+  el.innerHTML = `
+    <div class="metrics">
+      <div class="metric"><div class="metric-label">Combined active balance</div><div class="metric-val">${fmtMoney(t.total_active_balance)}</div><div class="metric-sub">${t.active_loan_count} active loans</div></div>
+      <div class="metric"><div class="metric-label">Discrepant PSLF months</div><div class="metric-val">${t.discrepancy_month_rows}</div><div class="metric-sub">${t.buyback_candidate_rows} buyback candidates</div></div>
+      <div class="metric"><div class="metric-label">Unreviewed documents</div><div class="metric-val">${t.unreviewed_raw_documents}</div><div class="metric-sub">${t.total_documents} total archived</div></div>
+      <div class="metric"><div class="metric-label">Inbox waiting</div><div class="metric-val">${t.inbox_new + t.inbox_backlog}</div><div class="metric-sub">${t.inbox_new} new, ${t.inbox_backlog} backlog</div></div>
+      <div class="metric"><div class="metric-label">Open disputes</div><div class="metric-val">${t.open_dispute_count}</div><div class="metric-sub">${t.critical_alert_count} critical, ${t.warning_alert_count} warning alerts</div></div>
+    </div>
+    <section class="panel">
+      <div class="panel-header"><h2>Borrower vaults</h2></div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Borrower</th><th class="num">Loans</th><th class="num">Active balance</th><th class="num">Max FSA PSLF</th><th class="num">Discrepancies</th><th class="num">Buyback</th><th class="num">Documents</th><th class="num">Inbox</th><th>Action</th></tr></thead>
+          <tbody>${rowsHtml}</tbody>
+        </table>
+      </div>
+    </section>
+    <section class="panel">
+      <div class="panel-header"><h2>Active household alerts</h2></div>
+      ${alertsHtml}
+    </section>
+  `;
+}
+
+function renderOverview() {
+  const el = document.getElementById("view-overview");
+  const d = state.borrowerData;
+  const k = d.summary.kpis;
+  const inbox = d.inbox;
+  const prof = d.borrower.profile || {};
+  const idStatus = prof.nslds_first_name
+    ? `NSLDS identity guard active: ${prof.nslds_first_name} ${prof.nslds_last_name || ""}`
+    : "NSLDS identity guard not configured yet (run ./loanctl set-identity)";
+
+  const icloudCount = inbox.icloud_new.length + inbox.icloud_backlog.length;
+  const icloudWarn = icloudCount ? ` | ${icloudCount} evicted iCloud placeholder(s) waiting for download` : "";
+
+  const loanRows = (d.summary.loans || []).map(l => {
+    const pctFsa = Math.min(100, (l.fsa_qualifying / 120) * 100).toFixed(1);
+    const pctExp = Math.min(100, ((l.expected_qualifying + l.expected_needs_ecf) / 120) * 100).toFixed(1);
+    const nslds = l.nslds_matched_months == null ? "None" : String(l.nslds_matched_months);
+    return `<tr>
+      <td><button type="button" class="link-btn tabular" onclick="jumpToLoanGrid(${jsArg(l.loan_id)})">${esc(l.loan_id)}</button><div style="color:var(--muted)" class="tabular">${esc(l.fsa_award_id)}</div></td>
+      <td>${esc(l.loan_label)}<div style="color:var(--muted)">${esc(l.repayment_plan || "Plan unset")} / ${esc(l.loan_status || "Status unset")}</div></td>
+      <td class="num">${fmtMoney(l.total_balance)}<div style="color:var(--muted)">P ${fmtMoney(l.current_principal)} / I ${fmtMoney(l.current_interest)}</div></td>
+      <td>
+        <div class="bar-track"><div class="bar-exp" style="width:${pctExp}%"></div><div class="bar-fsa" style="width:${pctFsa}%"></div></div>
+        <div class="tabular">FSA ${l.fsa_qualifying}/120, Exp ${l.expected_qualifying} (+${l.expected_needs_ecf} uncert), NSLDS ${nslds}</div>
+      </td>
+      <td class="num">${l.buyback_candidates}</td>
+      <td class="num">${l.discrepancy_months ? statusPill(l.discrepancy_months, "crit") : "0"}</td>
+      <td class="num">${l.remaining_to_120_fsa}</td>
+    </tr>`;
+  }).join("") || `<tr><td colspan="7" class="empty-row">No loans recorded yet. Drop a MyStudentData.txt into 00_inbox/new/, ingest it, and run Sync NSLDS loans.</td></tr>`;
+
+  const alertsHtml = (d.summary.alerts || []).length
+    ? d.summary.alerts.map(a => `<div class="alert-row">
+        ${statusPill(a.severity, a.severity === "CRITICAL" ? "crit" : "warn")}
+        <span class="alert-cat">${esc(a.category)}</span>
+        <span>${esc(a.message)}</span>
+      </div>`).join("")
+    : `<div class="empty-row">No active CRITICAL or WARNING alerts for ${esc(d.borrower.label)}.</div>`;
+
+  el.innerHTML = `
+    <div class="inbox-bar">
+      <div>
+        <strong>${esc(d.borrower.label)} inbox:</strong>
+        <span class="tabular">${inbox.new.length} file(s) in new, ${inbox.backlog.length} file(s) in backlog${esc(icloudWarn)}</span>
+        <div style="color:var(--muted)">${esc(idStatus)}</div>
+      </div>
+      <div class="inbox-actions">
+        <button type="button" class="btn" onclick="runAction('ingest', {inbox:'new'})" ${inbox.new.length ? "" : "disabled"}>Ingest new (${inbox.new.length})</button>
+        <button type="button" class="btn" onclick="runAction('ingest', {inbox:'backlog'})" ${inbox.backlog.length ? "" : "disabled"}>Ingest backlog (${inbox.backlog.length})</button>
+        <button type="button" class="btn" onclick="runAction('sync-nslds', {})" ${k.nslds_snapshot_count ? "" : "disabled"}>Sync loans from NSLDS</button>
+      </div>
+    </div>
+
+    <div class="metrics">
+      <div class="metric"><div class="metric-label">Active balance</div><div class="metric-val">${fmtMoney(k.total_active_balance)}</div><div class="metric-sub">${k.active_loan_count} active loans</div></div>
+      <div class="metric"><div class="metric-label">Highest FSA PSLF count</div><div class="metric-val">${k.max_fsa_qualifying} / 120</div><div class="metric-sub">Expected incl. uncertified: ${k.max_expected_qualifying_incl_uncertified}</div></div>
+      <div class="metric"><div class="metric-label">Discrepant months</div><div class="metric-val">${k.discrepancy_month_rows}</div><div class="metric-sub">Buyback candidates: ${k.buyback_candidate_rows}</div></div>
+      <div class="metric"><div class="metric-label">Documents to audit</div><div class="metric-val">${k.unreviewed_raw_documents}</div><div class="metric-sub">${k.verified_documents} verified of ${k.total_documents} total</div></div>
+      <div class="metric"><div class="metric-label">Open disputes</div><div class="metric-val">${k.open_dispute_count}</div><div class="metric-sub">${k.overdue_dispute_count} overdue follow-ups</div></div>
+      <div class="metric"><div class="metric-label">NSLDS snapshots</div><div class="metric-val">${k.nslds_snapshot_count}</div><div class="metric-sub">${k.critical_alert_count} critical, ${k.warning_alert_count} warning</div></div>
+    </div>
+
+    <section class="panel">
+      <div class="panel-header"><h2>Active audit alerts</h2></div>
+      ${alertsHtml}
+    </section>
+
+    <section class="panel">
+      <div class="panel-header"><h2>Loan balances and PSLF progress</h2></div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Loan</th><th>Details</th><th class="num">Balance</th><th>PSLF count</th><th class="num">Buyback</th><th class="num">Discrepancies</th><th class="num">Remaining (FSA)</th></tr></thead>
+          <tbody>${loanRows}</tbody>
+        </table>
+      </div>
+    </section>
+  `;
+}
+
+function jumpToLoanGrid(loanId) {
+  state.selectedLoan = loanId;
+  state.selectedMonth = null;
+  selectTab("pslf");
+}
+
+function classifyCell(row, discrepKeys) {
+  if (!row) return { cls: "cell-empty", code: "" };
+  const key = row.year_month + "|" + row.loan_id;
+  if (discrepKeys.has(key)) return { cls: "cell-discrep", code: "!" };
+  const bb = (row.buyback_eligible || "").toLowerCase();
+  if (bb === "yes" || bb === "potential") return { cls: "cell-buyback", code: "B" };
+  const fsa = (row.fsa_reported_status || "").toLowerCase();
+  const exp = (row.expected_pslf_status || "").toLowerCase();
+  if (fsa === "qualifying") return { cls: "cell-qual", code: "Q" };
+  if (fsa === "needs_employment_certification" || exp === "eligible_needs_ecf") return { cls: "cell-ecf", code: "E" };
+  if (fsa === "ineligible" || fsa === "missing") return { cls: "cell-inelig", code: "X" };
+  return { cls: "cell-unknown", code: "?" };
+}
+
+function renderPslfGrid() {
+  const el = document.getElementById("view-pslf");
+  const d = state.borrowerData;
+  const loans = d.summary.loans || [];
+  const allRows = d.pslf_rows || [];
+  const loanIds = loans.map(l => l.loan_id);
+  for (const r of allRows) {
+    if (r.loan_id && !loanIds.includes(r.loan_id)) loanIds.push(r.loan_id);
+  }
+  if (!state.selectedLoan && loanIds.length) state.selectedLoan = loanIds[0];
+
+  const rowsForLoan = allRows.filter(r => r.loan_id === state.selectedLoan);
+  const byYm = {};
+  const yearsSet = new Set();
+  for (const r of rowsForLoan) {
+    byYm[r.year_month] = r;
+    if (r.year_month && r.year_month.length >= 4) yearsSet.add(r.year_month.slice(0, 4));
+  }
+  const years = Array.from(yearsSet).sort();
+
+  const discrepMap = {};
+  for (const dr of (d.summary.discrepant_months || [])) {
+    discrepMap[dr.year_month + "|" + dr.loan_id] = dr;
+  }
+  const discrepKeys = new Set(Object.keys(discrepMap));
+
+  const loanOptions = loanIds.map(id => {
+    const meta = loans.find(l => l.loan_id === id);
+    const label = meta ? `${id} (${meta.loan_label})` : id;
+    return `<option value="${esc(id)}" ${id === state.selectedLoan ? "selected" : ""}>${esc(label)}</option>`;
+  }).join("");
+
+  let matrixHtml = `<div class="empty-row">No PSLF monthly rows tracked for this loan yet. Run ./loanctl generate-pslf-grid -b ${esc(d.borrower.id)} --start YYYY-MM --end YYYY-MM.</div>`;
+  if (years.length) {
+    const bodyRows = years.map(yr => {
+      const cells = MONTHS.map(m => {
+        const ym = `${yr}-${m}`;
+        const r = byYm[ym];
+        const info = classifyCell(r, discrepKeys);
+        const sel = state.selectedMonth === ym ? " selected" : "";
+        if (!r) return `<td class="pslf-cell cell-empty"></td>`;
+        return `<td class="pslf-cell ${info.cls}${sel}" onclick="selectPslfMonth(${jsArg(ym)})" title="${esc(ym)}: FSA=${esc(r.fsa_reported_status || 'unknown')}, MOHELA=${esc(r.mohela_reported_status || 'unknown')}">${esc(info.code)}</td>`;
+      }).join("");
+      return `<tr><th class="yr-col tabular">${esc(yr)}</th>${cells}</tr>`;
+    }).join("");
+    matrixHtml = `<div class="table-wrap"><table class="pslf-matrix">
+      <thead><tr><th class="yr-col">Year</th>${MONTH_NAMES.map(m => `<th>${m}</th>`).join("")}</tr></thead>
+      <tbody>${bodyRows}</tbody>
+    </table></div>`;
+  }
+
+  let detailHtml = "";
+  if (state.selectedMonth && byYm[state.selectedMonth]) {
+    const r = byYm[state.selectedMonth];
+    const dr = discrepMap[state.selectedMonth + "|" + state.selectedLoan];
+    const matchingPayments = (d.payments || []).filter(p =>
+      (p.loan_id === state.selectedLoan || (p.loan_id || "").toUpperCase() === "ALL") &&
+      (p.billing_period === state.selectedMonth || (p.due_date || "").startsWith(state.selectedMonth) || (p.payment_date || "").startsWith(state.selectedMonth))
+    );
+    const matchingStatuses = (d.summary.status_history || []).filter(s =>
+      (s.loan_id === state.selectedLoan || (s.loan_id || "").toUpperCase() === "ALL") &&
+      s.effective_date && s.effective_date.slice(0, 7) <= state.selectedMonth &&
+      (!s.end_date || s.end_date.slice(0, 7) >= state.selectedMonth)
+    );
+
+    detailHtml = `<div class="month-detail">
+      <div>
+        <h3>Month ${esc(state.selectedMonth)} (${esc(state.selectedLoan)})</h3>
+        <dl class="kv-list">
+          <dt>Expected status</dt><dd>${esc(r.expected_pslf_status || "Unset")}</dd>
+          <dt>FSA reported</dt><dd>${esc(r.fsa_reported_status || "unknown")}</dd>
+          <dt>MOHELA reported</dt><dd>${esc(r.mohela_reported_status || "unknown")}</dd>
+          <dt>Employment cert</dt><dd>${esc(r.employment_certified || "Unset")} (${esc(r.employer_id || "No employer")})</dd>
+          <dt>Plan / status</dt><dd>${esc(r.repayment_plan || "Unset")} / ${esc(r.loan_status || "Unset")}</dd>
+          <dt>Payment made</dt><dd>${esc(r.payment_made || "Unset")}</dd>
+          <dt>Buyback eligible</dt><dd>${esc(r.buyback_eligible || "no")}</dd>
+          <dt>Discrepancy</dt><dd>${dr ? statusPill(dr.discrepancy_flag, "crit") : statusPill("none", "ok")}</dd>
+          <dt>Evidence docs</dt><dd>${renderDocLinks(r.evidence_doc_ids)}</dd>
+          <dt>Notes</dt><dd>${esc(r.notes || "None")}</dd>
+        </dl>
+      </div>
+      <div>
+        <h3>Matching payments (${matchingPayments.length})</h3>
+        ${matchingPayments.length ? matchingPayments.map(p => `<div class="citation-item tabular">
+          <strong>${esc(p.payment_id)}</strong> (${esc(p.payment_date)}): Paid ${fmtMoney(p.amount_paid)} of ${fmtMoney(p.amount_billed)} | Bank: ${esc(p.bank_confirmed || "?")} | Posted: ${esc(p.servicer_posted || "?")} | Docs: ${renderDocLinks(p.evidence_doc_ids)}
+        </div>`).join("") : `<div style="color:var(--muted)">No payments logged for this month.</div>`}
+      </div>
+      <div>
+        <h3>Overlapping status history (${matchingStatuses.length})</h3>
+        ${matchingStatuses.length ? matchingStatuses.map(s => `<div class="citation-item tabular">
+          <strong>${esc(s.status_event_id)}</strong> (${esc(s.effective_date)} to ${esc(s.end_date || "present")}): ${esc(s.loan_status)} / ${esc(s.repayment_plan)} | Counts: ${esc(s.counts_for_pslf || "?")} | Docs: ${renderDocLinks(s.evidence_doc_ids)}
+        </div>`).join("") : `<div style="color:var(--muted)">No status events covering this month.</div>`}
+      </div>
+    </div>`;
+  }
+
+  el.innerHTML = `<section class="panel">
+    <div class="panel-header">
+      <h2>PSLF 120-month reconciliation matrix</h2>
+      <div class="matrix-controls">
+        <label for="pslf-loan-select" style="color:var(--muted);font-weight:600">Loan</label>
+        <select id="pslf-loan-select" onchange="changePslfLoan(this.value)">${loanOptions || "<option>No loans</option>"}</select>
+      </div>
+    </div>
+    <div class="legend">
+      <span class="legend-item"><span class="swatch" style="background:#dcfce7"></span> Q: Qualifying (FSA)</span>
+      <span class="legend-item"><span class="swatch" style="background:#e0f2fe"></span> E: Needs ECF</span>
+      <span class="legend-item"><span class="swatch" style="background:#fef3c7"></span> B: Buyback candidate</span>
+      <span class="legend-item"><span class="swatch" style="background:#fee2e2"></span> !: Discrepancy</span>
+      <span class="legend-item"><span class="swatch" style="background:#e5e7eb"></span> X: Ineligible / missing</span>
+      <span class="legend-item"><span class="swatch" style="background:#f3f4f6"></span> ?: Unverified</span>
+    </div>
+    ${matrixHtml}
+    ${detailHtml}
+  </section>`;
+}
+
+function changePslfLoan(loanId) {
+  state.selectedLoan = loanId;
+  state.selectedMonth = null;
+  renderPslfGrid();
+}
+
+function selectPslfMonth(ym) {
+  state.selectedMonth = ym;
+  renderPslfGrid();
+}
+
+async function openDocAuditor(docId) {
+  state.selectedDocId = docId;
+  state.previewTab = "file";
+  selectTab("evidence");
+  await loadDocDetail(docId);
+}
+
+async function loadDocDetail(docId) {
+  state.selectedDocId = docId;
+  state.docDetail = null;
+  renderEvidenceAuditor();
+  try {
+    state.docDetail = await apiGet(`/api/borrowers/${encodeURIComponent(state.mode)}/docs/${encodeURIComponent(docId)}/detail`);
+    renderEvidenceAuditor();
+  } catch (err) {
+    showBanner("crit", "Failed to load document detail", [err.message]);
+  }
+}
+
+function renderEvidenceAuditor() {
+  const el = document.getElementById("view-evidence");
+  const d = state.borrowerData;
+  const docs = (d.summary.documents || []).slice().reverse();
+  const needle = (state.docSearch || "").trim().toLowerCase();
+  const filtered = docs.filter(doc => {
+    const rs = (doc.review_status || "raw").toLowerCase();
+    if (state.docFilterStatus !== "all" && rs !== state.docFilterStatus) return false;
+    if (!needle) return true;
+    const hay = `${doc.doc_id} ${doc.original_filename} ${doc.source} ${doc.doc_type} ${doc.document_date} ${doc.tags} ${doc.notes}`.toLowerCase();
+    return hay.includes(needle);
+  });
+
+  const queueHtml = filtered.length
+    ? filtered.map(doc => {
+        const rs = (doc.review_status || "raw").toLowerCase();
+        const active = doc.doc_id === state.selectedDocId ? " active" : "";
+        return `<div class="queue-item${active}" onclick="loadDocDetail(${jsArg(doc.doc_id)})">
+          <div class="queue-item-top">
+            <span class="tabular">${esc(doc.doc_id)}</span>
+            ${statusPill(rs, reviewTone(rs))}
+          </div>
+          <div class="queue-item-name">${esc(doc.original_filename)}</div>
+          <div style="font-size:12.5px;color:var(--muted)" class="tabular">${esc(doc.document_date || "undated")} / ${esc(doc.source)} / ${esc(doc.doc_type)}</div>
+        </div>`;
+      }).join("")
+    : `<div class="empty-row">No archived documents match this filter.</div>`;
+
+  let rightHtml = `<div class="empty-row" style="padding:80px 24px">Select a document from the queue to inspect the archived PDF or screenshot side-by-side with OCR text, SHA-256 verification, citations, and audit controls.</div>`;
+  if (state.selectedDocId && !state.docDetail) {
+    rightHtml = `<div class="empty-row" style="padding:80px 24px">Loading ${esc(state.selectedDocId)}...</div>`;
+  } else if (state.docDetail) {
+    const det = state.docDetail;
+    const doc = det.doc;
+    const ext = (doc.file_ext || "").toLowerCase();
+    const shaTone = det.sha_status === "verified" ? "ok" : "crit";
+
+    let stageHtml = "";
+    if (state.previewTab === "ocr") {
+      stageHtml = `<pre class="ocr-pre">${esc(det.extracted_text || "(No extracted text)")}</pre>`;
+    } else if (det.sha_status === "missing_file" || det.sha_status === "icloud_evicted") {
+      stageHtml = `<div class="empty-row" style="padding:60px 24px">Archived file is not available locally (${esc(det.sha_status)}). Switch to Extracted OCR text or download the iCloud file locally.</div>`;
+    } else if (ext === "pdf") {
+      stageHtml = `<iframe src="${esc(det.file_url)}" title="${esc(doc.original_filename)}"></iframe>`;
+    } else if (["png", "jpg", "jpeg", "webp", "gif"].includes(ext)) {
+      stageHtml = `<div style="padding:12px;overflow:auto;max-height:640px"><img src="${esc(det.file_url)}" alt="${esc(doc.original_filename)}"></div>`;
+    } else if (["txt", "csv", "json", "md", "eml"].includes(ext)) {
+      stageHtml = `<iframe src="${esc(det.file_url)}" title="${esc(doc.original_filename)}"></iframe>`;
+    } else {
+      stageHtml = `<div class="empty-row" style="padding:60px 24px">Inline preview unavailable for .${esc(ext)}. <a href="${esc(det.file_url)}" target="_blank" rel="noopener">Open file</a></div>`;
+    }
+
+    const sourceEnum = (d.enums["document_manifest.csv"] && d.enums["document_manifest.csv"].source) || [];
+    const statusEnum = (d.enums["document_manifest.csv"] && d.enums["document_manifest.csv"].review_status) || [];
+
+    const citTables = Object.entries(det.citations || {});
+    const citationsHtml = citTables.length
+      ? citTables.map(([tbl, rows]) => `<div class="citation-item">
+          <strong>${esc(tbl)}</strong> (${rows.length} row${rows.length === 1 ? "" : "s"}):
+          ${rows.slice(0, 8).map(r => {
+            const key = r.year_month ? `${r.year_month} (${r.loan_id})` : (r.payment_id || r.status_event_id || r.dispute_id || r.comm_id || r.employer_id || "row");
+            return `<span class="tabular" style="margin-left:6px">${esc(key)}</span>`;
+          }).join(", ")}
+        </div>`).join("")
+      : `<div style="color:var(--muted)">Not cited in any ledger rows yet.</div>`;
+
+    rightHtml = `<div class="auditor-split">
+      <div class="preview-col">
+        <div class="preview-bar">
+          <div class="segmented">
+            <button type="button" class="${state.previewTab === "file" ? "active" : ""}" onclick="setPreviewTab('file')">Original file</button>
+            <button type="button" class="${state.previewTab === "ocr" ? "active" : ""}" onclick="setPreviewTab('ocr')">Extracted text (${esc(doc.text_chars || 0)})</button>
+          </div>
+          <div>${statusPill("SHA-256: " + det.sha_status, shaTone)}</div>
+        </div>
+        <div class="preview-stage">${stageHtml}</div>
+      </div>
+
+      <form class="form-col" onsubmit="saveDocAudit(event)">
+        <div>
+          <h3 class="tabular">${esc(doc.doc_id)}</h3>
+          <div style="color:var(--muted);font-size:13px;word-break:break-all">${esc(doc.original_filename)}</div>
+        </div>
+        <div class="field-grid">
+          <div class="field">
+            <label for="ed-review">Review status</label>
+            <select id="ed-review">${statusEnum.map(s => `<option value="${esc(s)}" ${s === doc.review_status ? "selected" : ""}>${esc(s)}</option>`).join("")}</select>
+          </div>
+          <div class="field">
+            <label for="ed-date">Document date (YYYY-MM-DD)</label>
+            <input id="ed-date" type="text" placeholder="YYYY-MM-DD" value="${esc(doc.document_date || "")}">
+          </div>
+          <div class="field">
+            <label for="ed-source">Source</label>
+            <select id="ed-source">${sourceEnum.map(s => `<option value="${esc(s)}" ${s === doc.source ? "selected" : ""}>${esc(s)}</option>`).join("")}</select>
+          </div>
+          <div class="field">
+            <label for="ed-doctype">Document type</label>
+            <input id="ed-doctype" type="text" value="${esc(doc.doc_type || "")}">
+          </div>
+          <div class="field">
+            <label for="ed-pstart">Period start</label>
+            <input id="ed-pstart" type="text" placeholder="YYYY-MM-DD" value="${esc(doc.period_start || "")}">
+          </div>
+          <div class="field">
+            <label for="ed-pend">Period end</label>
+            <input id="ed-pend" type="text" placeholder="YYYY-MM-DD" value="${esc(doc.period_end || "")}">
+          </div>
+          <div class="field">
+            <label for="ed-loans">Loan IDs</label>
+            <input id="ed-loans" type="text" placeholder="LOAN-01;LOAN-02" value="${esc(doc.loan_ids || "")}">
+          </div>
+          <div class="field">
+            <label for="ed-tags">Tags</label>
+            <input id="ed-tags" type="text" placeholder="backlog;ecf" value="${esc(doc.tags || "")}">
+          </div>
+          <div class="field full">
+            <label for="ed-notes">Audit notes</label>
+            <textarea id="ed-notes">${esc(doc.notes || "")}</textarea>
+          </div>
+        </div>
+        <div class="form-actions">
+          <div style="display:flex;gap:6px">
+            <button type="button" class="btn" onclick="quickVerifyDoc('cataloged')">Mark cataloged</button>
+            <button type="button" class="btn" onclick="quickVerifyDoc('verified')">Mark verified</button>
+          </div>
+          <button type="submit" class="btn btn-primary">Save changes</button>
+        </div>
+        <div class="citations-box">
+          <h3>Ledger citations</h3>
+          ${citationsHtml}
+          <div style="margin-top:8px;color:var(--muted);word-break:break-all" class="tabular">SHA-256: ${esc(doc.sha256 || "Missing")}</div>
+        </div>
+      </form>
+    </div>`;
+  }
+
+  el.innerHTML = `<div class="auditor-layout">
+    <aside class="doc-queue">
+      <div class="queue-controls">
+        <input type="text" placeholder="Filter by ID, file, source, date, note..." value="${esc(state.docSearch)}" oninput="onDocSearch(this.value)">
+        <div class="segmented" style="width:100%;justify-content:space-between">
+          ${["all", "raw", "cataloged", "verified"].map(st =>
+            `<button type="button" style="flex:1;padding:4px 6px" class="${state.docFilterStatus === st ? "active" : ""}" onclick="setDocFilter(${jsArg(st)})">${st === "all" ? "All" : st[0].toUpperCase() + st.slice(1)}</button>`
+          ).join("")}
+        </div>
+      </div>
+      <div class="queue-list">${queueHtml}</div>
+    </aside>
+    <div class="auditor-pane">${rightHtml}</div>
+  </div>`;
+}
+
+function setDocFilter(st) {
+  state.docFilterStatus = st;
+  renderEvidenceAuditor();
+}
+
+function onDocSearch(q) {
+  state.docSearch = q;
+  renderEvidenceAuditor();
+}
+
+function setPreviewTab(tab) {
+  state.previewTab = tab;
+  renderEvidenceAuditor();
+}
+
+async function saveDocAudit(ev) {
+  ev.preventDefault();
+  if (!state.selectedDocId) return;
+  const payload = {
+    review_status: document.getElementById("ed-review").value,
+    document_date: document.getElementById("ed-date").value.trim(),
+    source: document.getElementById("ed-source").value,
+    doc_type: document.getElementById("ed-doctype").value.trim(),
+    period_start: document.getElementById("ed-pstart").value.trim(),
+    period_end: document.getElementById("ed-pend").value.trim(),
+    loan_ids: document.getElementById("ed-loans").value.trim(),
+    tags: document.getElementById("ed-tags").value.trim(),
+    notes: document.getElementById("ed-notes").value.trim(),
+  };
+  try {
+    await apiPost(`/api/borrowers/${encodeURIComponent(state.mode)}/docs/${encodeURIComponent(state.selectedDocId)}`, payload);
+    showBanner("ok", `Saved audit metadata for ${state.selectedDocId}`, []);
+    await loadBorrower(state.mode);
+    await loadDocDetail(state.selectedDocId);
+  } catch (err) {
+    showBanner("crit", `Could not save ${state.selectedDocId}`, [err.message]);
+  }
+}
+
+async function quickVerifyDoc(newStatus) {
+  const sel = document.getElementById("ed-review");
+  if (sel) sel.value = newStatus;
+  await saveDocAudit({ preventDefault() {} });
+}
+
+function renderPaymentsView() {
+  const el = document.getElementById("view-payments");
+  const d = state.borrowerData;
+  const anomalyIds = new Set((d.summary.payment_anomalies || []).map(p => p.payment_id));
+
+  const payRows = (d.payments || []).slice().reverse().map(p => {
+    const isBad = anomalyIds.has(p.payment_id);
+    return `<tr>
+      <td class="tabular"><strong>${esc(p.payment_id)}</strong></td>
+      <td class="tabular">${esc(p.payment_date || p.due_date)}</td>
+      <td class="tabular">${esc(p.loan_id)}</td>
+      <td>${esc(p.servicer)}</td>
+      <td class="num">${fmtMoney(p.amount_billed)}</td>
+      <td class="num">${fmtMoney(p.amount_paid)}</td>
+      <td>${esc(p.bank_confirmed || "?")} / ${esc(p.servicer_posted || "?")}</td>
+      <td>${isBad ? statusPill(p.discrepancy_flag || "anomaly", "crit") : statusPill("ok", "ok")}</td>
+      <td>${renderDocLinks(p.evidence_doc_ids)}</td>
+    </tr>`;
+  }).join("") || `<tr><td colspan="9" class="empty-row">No payments logged in payments_ledger.csv yet.</td></tr>`;
+
+  const stRows = (d.summary.status_history || []).slice().reverse().map(s => `<tr>
+    <td class="tabular"><strong>${esc(s.status_event_id)}</strong></td>
+    <td class="tabular">${esc(s.effective_date)} to ${esc(s.end_date || "present")}</td>
+    <td class="tabular">${esc(s.loan_id)}</td>
+    <td>${esc(s.source)}</td>
+    <td>${esc(s.loan_status)}</td>
+    <td>${esc(s.repayment_plan)}</td>
+    <td>${esc(s.counts_for_pslf || "?")}</td>
+    <td>${renderDocLinks(s.evidence_doc_ids)}</td>
+  </tr>`).join("") || `<tr><td colspan="8" class="empty-row">No status events logged in status_history.csv yet.</td></tr>`;
+
+  el.innerHTML = `
+    <section class="panel">
+      <div class="panel-header"><h2>Payments ledger (${(d.payments || []).length})</h2></div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Payment ID</th><th>Date</th><th>Loan</th><th>Servicer</th><th class="num">Billed</th><th class="num">Paid</th><th>Bank / Posted</th><th>Audit</th><th>Evidence</th></tr></thead>
+          <tbody>${payRows}</tbody>
+        </table>
+      </div>
+    </section>
+    <section class="panel">
+      <div class="panel-header"><h2>Loan status and IDR history (${(d.summary.status_history || []).length})</h2></div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Event ID</th><th>Effective window</th><th>Loan</th><th>Source</th><th>Loan status</th><th>Repayment plan</th><th>Counts PSLF</th><th>Evidence</th></tr></thead>
+          <tbody>${stRows}</tbody>
+        </table>
+      </div>
+    </section>
+  `;
+}
+
+function renderNsldsView() {
+  const el = document.getElementById("view-nslds");
+  const d = state.borrowerData;
+  const snaps = d.nslds_snapshots || [];
+  const diffs = d.nslds_diffs || [];
+
+  const snapRows = snaps.map(s => `<tr>
+    <td class="tabular">${esc(s.snapshot_date)}</td>
+    <td>${renderDocLinks(s.source_doc_id)}</td>
+    <td class="num">${esc(s.summary.loan_count)}</td>
+    <td class="num">${fmtMoney(s.summary.total_balance)}</td>
+    <td class="num">${s.summary.max_pslf_matched_months == null ? "None" : esc(s.summary.max_pslf_matched_months)}</td>
+    <td>${s.parse_warnings && s.parse_warnings.length ? statusPill(s.parse_warnings.length + " warning", "crit") : statusPill("parsed", "ok")}</td>
+  </tr>`).join("") || `<tr><td colspan="6" class="empty-row">No NSLDS snapshots ingested yet. Download MyStudentData.txt from studentaid.gov and drop it into 00_inbox/new/.</td></tr>`;
+
+  const diffBlocks = diffs.length ? diffs.map(df => {
+    const frows = (df.findings || []).map(f => `<tr>
+      <td>${statusPill(f.severity, f.severity === "CRITICAL" ? "crit" : (f.severity === "WARNING" ? "warn" : "info"))}</td>
+      <td class="tabular">${esc(f.loan_key)}</td>
+      <td class="tabular">${esc(f.field)}</td>
+      <td>${esc(f.old)}</td>
+      <td>${esc(f.new)}</td>
+      <td>${esc(f.message)}</td>
+    </tr>`).join("") || `<tr><td colspan="6" class="empty-row">No changes detected between these two snapshots.</td></tr>`;
+    return `<section class="panel">
+      <div class="panel-header">
+        <h2 class="tabular">Diff: ${esc(df.old_snapshot_date)} (${esc(df.old_doc_id)}) to ${esc(df.new_snapshot_date)} (${esc(df.new_doc_id)})</h2>
+        <div class="tabular">${df.critical_count} critical, ${df.warning_count} warning, ${df.info_count} info</div>
+      </div>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Severity</th><th>Loan Award ID</th><th>Field</th><th>Old</th><th>New</th><th>Details</th></tr></thead>
+        <tbody>${frows}</tbody>
+      </table></div>
+    </section>`;
+  }).join("") : `<section class="panel"><h2>Snapshot diffs</h2><div class="empty-row">Need at least two dated MyStudentData.txt snapshots to detect silent retroactive changes.</div></section>`;
+
+  el.innerHTML = `
+    <section class="panel">
+      <div class="panel-header"><h2>FSA NSLDS / MyAidData snapshots (${snaps.length})</h2></div>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Snapshot date</th><th>Source doc</th><th class="num">Loans</th><th class="num">Total balance</th><th class="num">Max PSLF matched</th><th>Parse status</th></tr></thead>
+        <tbody>${snapRows}</tbody>
+      </table></div>
+    </section>
+    ${diffBlocks}
+  `;
+}
+
+function renderDisputesView() {
+  const el = document.getElementById("view-disputes");
+  const d = state.borrowerData;
+  const disputes = d.summary.all_disputes || [];
+  const comms = d.summary.communications || [];
+
+  const dispRows = disputes.map(dp => {
+    const st = (dp.status || "open").toLowerCase();
+    const tone = ["resolved", "closed", "withdrawn"].includes(st) ? "ok" : "crit";
+    return `<tr>
+      <td class="tabular"><strong>${esc(dp.dispute_id)}</strong></td>
+      <td class="tabular">${esc(dp.opened_date)}</td>
+      <td>${esc(dp.agency)}</td>
+      <td>${statusPill(dp.status || "open", tone)}</td>
+      <td class="tabular">${esc(dp.case_number || "Pending")}</td>
+      <td class="tabular">${esc(dp.next_followup_date || "None")}</td>
+      <td>${esc(dp.summary)}<div style="margin-top:4px">Evidence: ${renderDocLinks(dp.evidence_doc_ids)}</div></td>
+      <td><button type="button" class="btn" onclick="runAction('export-packet', {dispute_id:${jsArg(dp.dispute_id)}})">Export packet</button></td>
+    </tr>`;
+  }).join("") || `<tr><td colspan="8" class="empty-row">No disputes logged yet. Create one with ./loanctl new-dispute -b ${esc(d.borrower.id)}.</td></tr>`;
+
+  const commRows = comms.slice().reverse().map(c => `<tr>
+    <td class="tabular">${esc(c.date_time)}</td>
+    <td>${esc(c.counterparty)} (${esc(c.channel)})</td>
+    <td class="tabular">${esc(c.reference_number || "None")}</td>
+    <td class="tabular">${esc(c.dispute_id || "None")}</td>
+    <td>${esc(c.summary)}${c.promises_made ? `<div style="color:var(--muted)">Promise: ${esc(c.promises_made)}</div>` : ""}</td>
+    <td>${renderDocLinks(c.evidence_doc_ids)}</td>
+  </tr>`).join("") || `<tr><td colspan="6" class="empty-row">No communications logged yet.</td></tr>`;
+
+  el.innerHTML = `
+    <section class="panel">
+      <div class="panel-header"><h2>Disputes and escalations (${disputes.length})</h2></div>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Dispute ID</th><th>Opened</th><th>Agency</th><th>Status</th><th>Case #</th><th>Follow-up</th><th>Summary &amp; evidence</th><th>Packet</th></tr></thead>
+        <tbody>${dispRows}</tbody>
+      </table></div>
+    </section>
+    <section class="panel">
+      <div class="panel-header"><h2>Communications log (${comms.length})</h2></div>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Date / time</th><th>Counterparty</th><th>Ref #</th><th>Dispute</th><th>Summary</th><th>Evidence</th></tr></thead>
+        <tbody>${commRows}</tbody>
+      </table></div>
+    </section>
+  `;
+}
+
+async function runAction(action, body) {
+  if (state.mode === "household") return;
+  try {
+    const res = await apiPost(`/api/borrowers/${encodeURIComponent(state.mode)}/actions/${encodeURIComponent(action)}`, body);
+    if (action === "verify") {
+      const integ = res.integrity;
+      const lines = [];
+      lines.push(`SHA-256 verified: ${integ.verified_ok} / ${integ.total_manifest_rows}`);
+      for (const m of integ.missing_files) lines.push(`Missing file: ${m.doc_id} (${m.path})${m.icloud_evicted ? " [evicted to iCloud]" : ""}`);
+      for (const m of integ.hash_mismatches) lines.push(`HASH MISMATCH: ${m.doc_id} (${m.path})`);
+      for (const m of integ.missing_hashes) lines.push(`Missing SHA-256 hash: ${m.doc_id}`);
+      for (const w of res.warnings) lines.push(`Validation warning: ${w}`);
+      showBanner(res.ok ? "ok" : "crit", res.ok ? "Integrity verification passed" : "Integrity verification found issues", lines);
+    } else if (action === "ingest") {
+      const r = res.result;
+      const lines = [
+        `Ingested: ${r.ingested_count}, Skipped duplicates: ${r.skipped_duplicate_count}, Blocked: ${(r.blocked || []).length}`,
+      ];
+      for (const b of (r.blocked || [])) lines.push(`BLOCKED ${b.file}: ${b.reason}`);
+      for (const w of (r.parse_warnings || [])) lines.push(`NSLDS parse warning: ${w}`);
+      for (const w of (r.ocr_warnings || [])) lines.push(`OCR warning: ${w}`);
+      for (const p of (r.icloud_placeholders || [])) lines.push(`Evicted iCloud placeholder skipped: ${p}`);
+      const tone = (r.blocked && r.blocked.length) ? "crit" : ((r.parse_warnings.length || r.ocr_warnings.length || r.icloud_placeholders.length) ? "warn" : "ok");
+      showBanner(tone, `Inbox ingest complete (${body.inbox})`, lines);
+      await loadHousehold();
+      await loadBorrower(state.mode);
+    } else if (action === "sync-nslds") {
+      const r = res.result;
+      showBanner("ok", "Synced loans.csv from latest NSLDS snapshot", [`Added: ${r.added}, Updated: ${r.updated} (${r.snapshot || r.message || ""})`]);
+      await loadHousehold();
+      await loadBorrower(state.mode);
+    } else if (action === "export-packet") {
+      const lines = [`Compiled folder: ${res.packet_path}`];
+      for (const p of (res.problems || [])) lines.push(`Exhibit problem: ${p}`);
+      showBanner(res.ok ? "ok" : "crit", res.ok ? "Dispute evidence packet exported" : "Dispute packet is INCOMPLETE", lines);
+    }
+  } catch (err) {
+    showBanner("crit", `Action '${action}' failed`, [err.message]);
+  }
+}
+
+document.querySelectorAll("#borrower-tabs button").forEach(btn => {
+  btn.addEventListener("click", () => selectTab(btn.dataset.tab));
+});
+
+document.getElementById("btn-refresh").addEventListener("click", async () => {
+  hideBanner();
+  await loadHousehold();
+  if (state.mode !== "household") {
+    await loadBorrower(state.mode);
+    if (state.selectedDocId && state.tab === "evidence") {
+      await loadDocDetail(state.selectedDocId);
+    }
+  }
+});
+
+document.getElementById("btn-verify").addEventListener("click", () => runAction("verify", {}));
+
+(async function init() {
+  try {
+    await loadHousehold();
+    if (state.mode !== "household") {
+      await loadBorrower(state.mode);
+    } else {
+      renderActiveView();
+    }
+  } catch (err) {
+    showBanner("crit", "Failed to load audit data", [err.message]);
+  }
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,42 @@
+# macOS / iCloud / Editor clutter
+.DS_Store
+.AppleDouble
+.LSOverride
+Icon?
+._*
+*.icloud
+*.tmp
+.Spotlight-V100
+.Trashes
+
+# Python bytecode & local environments (keep venvs/caches outside iCloud Drive!)
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Raw inbox staging area (unreviewed files)
+borrowers/*/00_inbox/new/*
+borrowers/*/00_inbox/backlog/*
+!borrowers/*/00_inbox/new/.gitkeep
+!borrowers/*/00_inbox/backlog/.gitkeep
+
+# Heavy binary source documents (synced by iCloud; integrity-checked via SHA-256 in document_manifest.csv)
+# Plain-text extracted mirrors in borrowers/*/archive/extracted_text/ and parsed NSLDS snapshots ARE tracked in Git.
+borrowers/*/archive/fsa/*
+borrowers/*/archive/mohela/*
+borrowers/*/archive/employment_pslf/*
+borrowers/*/archive/payments_bank/*
+borrowers/*/archive/disputes/*
+borrowers/*/archive/other/*
+borrowers/*/archive/nslds/*
+!borrowers/*/archive/**/.gitkeep
+
+# Generated HTML / export packets (reproducible via ./loanctl report or export-packet)
+reports/household_dashboard.html
+borrowers/*/reports/dashboard.html
+borrowers/*/reports/packets/

@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+# Zero-bloat wrapper: disables __pycache__ creation inside iCloud Drive and invokes scripts/loanctl.py.
+set -euo pipefail
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+export PYTHONDONTWRITEBYTECODE=1
+exec python3 "$SCRIPT_DIR/scripts/loanctl.py" "$@"
