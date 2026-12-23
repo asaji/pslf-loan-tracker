@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import datetime as dt
 import json
+import re
 import os
 import sys
 import tempfile
@@ -1573,6 +1574,121 @@ class WebUISecurityRegressionTests(unittest.TestCase):
             self.assertIn("ALLOW_SENSITIVE_PUSH", hook.read_text(encoding="utf-8"))
             self.assertTrue(os.access(hook, os.X_OK))
 
+
+class UIReviewRegressionTests(unittest.TestCase):
+    """Fixes from the live UI review (2026-12-20)."""
+
+    # 1. "Expiration Date" (OMB form expiry) and "Update" must not be read as the document date
+    def test_date_inference_skips_expiration_due_and_future_dates(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            f = Path(tmp) / "AlexSamplePSLF.pdf"
+            f.write_text("x")
+            text = "OMB No. 1845-0110\nForm Approved\nExpiration Date: 01/31/2027\nPSLF Form\nDate: 10/06/2026\n"
+            self.assertEqual(infer_document_date(f, text), "2026-10-06")
+            # Only an expiration date -> blank (needs review), never the expiry
+            self.assertEqual(infer_document_date(f, "Expiration Date: 01/31/2027\n"), "")
+            # A due date is not the statement date
+            self.assertEqual(infer_document_date(f, "Payment Due Date: 01/01/2027\nStatement Date: 12/04/2026"), "2026-12-04")
+            # 'Update' contains 'date' but is not a date label
+            self.assertEqual(infer_document_date(f, "Qualifying Payment Update 03/01/2026"), "")
+            # Future dates are never the document date
+            self.assertEqual(infer_document_date(f, "Date: 01/01/2099"), "")
+
+    # 2. Many payments with the same problem on one loan become ONE alert, not one per payment
+    def test_payment_anomaly_alerts_are_grouped_per_loan_and_reason(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            _init_temp_workspace(root)
+            data = root / "data"
+            write_csv("loans.csv", [{"loan_id": "LOAN-01", "active_flag": "yes"}], data_dir=data)
+            pays = [
+                {"payment_id": f"PAY-{m:04d}", "payment_date": f"2026-{m:02d}-01", "loan_id": "LOAN-01",
+                 "amount_billed": "100.00", "amount_paid": "100.00", "pslf_counted": "no"}
+                for m in range(1, 7)
+            ]
+            pays.append({"payment_id": "PAY-0099", "payment_date": "2026-08-01", "loan_id": "LOAN-01",
+                         "amount_billed": "100.00", "amount_paid": "40.00"})
+            write_csv("payments_ledger.csv", pays, data_dir=data)
+            s = reconcile_all(root=root)
+            pa = [a for a in s["alerts"] if a["category"] == "PAYMENT_ANOMALY"]
+            self.assertEqual(len(pa), 2, pa)
+            grouped = [a for a in pa if "6 payment(s)" in a["message"]]
+            self.assertEqual(len(grouped), 1)
+            self.assertIn("2026-01..2026-06", grouped[0]["message"])
+            self.assertIn("PAY-0001", grouped[0]["message"])
+            # Underpayment keeps its own alert with the amounts
+            self.assertTrue(any("PAY-0099" in a["message"] and "$40.00<$100.00" in a["message"] for a in pa))
+            # Per-payment detail is still available to the UI
+            self.assertEqual(len(s["payment_anomalies"]), 7)
+
+    # 3. KPI exposes the NSLDS count for active loans so the UI can label tracker vs NSLDS numbers
+    def test_kpis_include_nslds_count_key(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            _init_temp_workspace(root)
+            s = reconcile_all(root=root)
+            self.assertIn("max_nslds_matched_active", s["kpis"])
+            self.assertIsNone(s["kpis"]["max_nslds_matched_active"])
+
+    # 4. Every function an inline handler calls must be a GLOBAL function. One misplaced edit nested
+    #    them inside selectTab(), which blanked the whole page; evaluate the real script to catch that.
+    def test_inline_handlers_call_global_functions(self) -> None:
+        import shutil
+        import subprocess
+
+        html = (PROJECT_ROOT / "scripts/ui_static/index.html").read_text(encoding="utf-8")
+        script = html[html.index("<script>") + len("<script>") : html.index("</script>")]
+        called = set(re.findall(r'\bon(?:click|change|input|submit)="(\w+)\(', html))
+        called |= {"onGlobalKey", "renderAlertGroups", "renderDocQueue", "renderDocPane", "defaultLoanId", "renderJsonDocument"}
+        # Opening a different document resets the preview to the original file
+        body = script[script.index("async function loadDocDetail(") :]
+        body = body[: body.index("\n}\n")]
+        self.assertIn('state.previewTab = "file"', body)
+        # The search box is built once and only the queue re-renders on input
+        self.assertRegex(script, r"function onDocSearch\(q\) \{\s*state\.docSearch = q;\s*renderDocQueue\(\);")
+
+        node = shutil.which("node")
+        if not node:
+            self.skipTest("node not installed")
+        stub = (
+            "const el = () => ({ addEventListener(){}, classList: { toggle(){}, add(){}, remove(){} }, innerHTML: '', "
+            "querySelector: () => null, querySelectorAll: () => [], textContent: '', className: '' });"
+            "globalThis.document = { querySelectorAll: () => [], getElementById: el, addEventListener(){} };"
+            "globalThis.fetch = async () => ({ ok: false, status: 500, json: async () => ({}), text: async () => '' });"
+            "globalThis.CSS = { escape: x => x };"
+        )
+        check = (
+            "const names = " + json.dumps(sorted(called)) + ";"
+            "const bad = names.filter(n => typeof globalThis[n] !== 'function');"
+            "console.log(JSON.stringify(bad));"
+        )
+        runner = (
+            "const vm = require('vm');" + stub
+            + "vm.runInThisContext(" + json.dumps(script) + ");"
+            + "setTimeout(() => {" + check + "}, 50);"
+        )
+        out = subprocess.run([node, "-e", runner], capture_output=True, text=True, timeout=30)
+        self.assertEqual(out.stdout.strip(), "[]", out.stdout + out.stderr)
+
+    # 5. MOHELA JSON captures prepend a whole-row cell; the preview drops it so columns line up
+    def test_json_preview_aligns_mohela_capture_rows(self) -> None:
+        import shutil
+        import subprocess
+
+        node = shutil.which("node")
+        if not node:
+            self.skipTest("node not installed")
+        html = (PROJECT_ROOT / "scripts/ui_static/index.html").read_text(encoding="utf-8")
+        script = html[html.index("<script>") + len("<script>") : html.index("</script>")]
+        fns = script[script.index("function esc(v)") : script.index("function fmtMoney")]
+        fns += script[script.index("function cleanCell(") : script.index("function docKind(")]
+        sample = {"url": "https://example.invalid/x", "tables": [{"headers": ["Date", "Loan", "Total"],
+                  "rows": [["Hide more information\n 12/01/2026 \n 1-01 \n -$55.56", "12/01/2026", "1-01", "-$55.56"]]}]}
+        js = fns + "const h = renderJsonDocument(" + json.dumps(sample) + ");" \
+            "const row = h.split('<tbody>')[1].split('</tr>')[0];" \
+            "console.log(row.includes('<td>12/01/2026</td><td>1-01</td><td>-$55.56</td>') && !row.includes('Hide') ? 'ok' : row);"
+        out = subprocess.run([node, "-e", js], capture_output=True, text=True, timeout=30)
+        self.assertEqual(out.stdout.strip(), "ok", out.stdout + out.stderr)
 
 if __name__ == "__main__":
     unittest.main()

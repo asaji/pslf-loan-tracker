@@ -129,7 +129,7 @@ def get_household_payload(project_root: Path) -> dict[str, Any]:
                 "label": bid.title(),
                 "profile": profile,
                 "kpis": k,
-                "alerts": summary["alerts"][:12],
+                "alerts": summary["alerts"],
                 "inbox_new": inbox_new,
                 "inbox_backlog": inbox_backlog,
                 "icloud_placeholders": icloud_new + icloud_backlog,

@@ -88,7 +88,7 @@
   nav.tabbar button.active { color: var(--accent); border-bottom-color: var(--accent); }
 
   /* Main Container */
-  main { max-width: 1440px; margin: 0 auto; padding: 20px 24px 48px; }
+  main { max-width: 1680px; margin: 0 auto; padding: 20px 24px 48px; }
 
   /* Feedback Banner */
   #action-banner {
@@ -197,17 +197,72 @@
   .cell-inelig { background: #e5e7eb; color: #374151; }
   .cell-unknown { background: #f3f4f6; color: #4b5563; }
 
+  .pslf-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; align-items: start; }
+  .pslf-layout.has-detail { grid-template-columns: minmax(0, 1fr) 400px; }
   .month-detail {
-    margin-top: 16px; border-top: 1px solid var(--border); padding-top: 16px;
-    display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px;
+    border: 1px solid var(--border); border-radius: 8px; padding: 14px 16px; background: var(--surface-subtle);
+    position: sticky; top: 76px; max-height: calc(100vh - 100px); overflow-y: auto;
   }
+  .month-detail h3 { margin-top: 4px; }
+  .month-detail dd { min-width: 0; }
+  .month-detail .st { white-space: normal; overflow-wrap: anywhere; }
+  .month-detail .link-btn { overflow-wrap: anywhere; }
+  .month-detail .kv-list { margin-bottom: 14px; grid-template-columns: 120px 1fr; }
+  .month-detail-head { display: flex; justify-content: space-between; align-items: baseline; }
+  .run-col { width: 64px; text-align: center; font-weight: 700; color: var(--muted); font-size: var(--text-sm); }
+  .loan-stats { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+  .loan-stat { border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px; min-width: 120px; background: var(--surface); }
+  .loan-stat-val { font-size: 1.125rem; font-weight: 700; }
+  .loan-stat-label { font-size: 12px; color: var(--muted); }
+  .loan-stat.tone-ok .loan-stat-val { color: var(--ok); }
+  .loan-stat.tone-warn .loan-stat-val { color: var(--warn); }
+  .loan-stat.tone-crit .loan-stat-val { color: var(--crit); }
+  .loan-stat.tone-info .loan-stat-val { color: var(--info); }
+  .bar-track.wide { min-width: 0; margin-bottom: 14px; }
+  .alert-group { border-bottom: 1px solid var(--border); }
+  .alert-group:last-child { border-bottom: none; }
+  .alert-group > summary { display: flex; align-items: center; gap: 10px; padding: 10px 4px; cursor: pointer; list-style: none; }
+  .alert-group > summary::-webkit-details-marker { display: none; }
+  .alert-group > summary::before { content: "\25B8"; color: var(--muted); width: 10px; }
+  .alert-group[open] > summary::before { content: "\25BE"; }
+  .alert-group-title { font-weight: 600; }
+  .alert-group-count { color: var(--muted); font-size: var(--text-sm); margin-left: auto; }
+  .alert-group .alert-row { padding-left: 34px; }
+  .attn-item { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: var(--text-sm); }
+  .attn-item:last-of-type { border-bottom: none; }
+  .attn-when { color: var(--muted); font-weight: 600; min-width: 90px; }
+  .attn-docs { margin-left: auto; }
+  .attn-note { color: var(--muted); font-size: var(--text-sm); margin-top: 8px; }
+  .inactive-loans { margin-top: 12px; }
+  .inactive-loans > summary { cursor: pointer; color: var(--muted); font-weight: 600; padding: 6px 0; }
+  .wrap-cell { min-width: 280px; white-space: normal; overflow-wrap: anywhere; }
+  .seg-full { width: 100%; display: flex; }
+  .seg-full button { flex: 1 1 auto; padding: 4px 5px; font-size: 12px; white-space: nowrap; }
+  .seg-count { color: var(--muted); font-weight: 500; font-size: 11.5px; }
+  .queue-count { font-size: 12px; color: var(--muted); }
+  .queue-item-meta { font-size: 12.5px; color: var(--muted); }
+  .queue-hint { padding: 8px 12px; border-top: 1px solid var(--border); font-size: 12px; color: var(--muted); }
+  kbd { font-family: var(--font-mono); font-size: 11px; border: 1px solid var(--border-strong); border-bottom-width: 2px; border-radius: 4px; padding: 0 4px; background: var(--surface); }
+  .ext-badge { display: inline-block; font-size: 10.5px; font-weight: 700; letter-spacing: 0.03em; padding: 1px 5px; border-radius: 4px; background: var(--bg); color: var(--muted); }
+  .ext-pdf { background: #fee2e2; color: #991b1b; }
+  .ext-image { background: #e0f2fe; color: #075985; }
+  .ext-json { background: #ede9fe; color: #5b21b6; }
+  .json-view { font-size: var(--text-sm); }
+  .json-meta { margin-bottom: 12px; grid-template-columns: 90px 1fr; }
+  .json-h { margin: 14px 0 6px; }
+  .json-table td, .json-table th { padding: 5px 8px; }
+  .json-table td { white-space: normal; }
+  .json-more { color: var(--muted); font-size: 12px; padding: 6px 0; }
+  .json-raw { margin-top: 14px; }
+  .json-raw > summary { cursor: pointer; color: var(--muted); font-weight: 600; }
+  .json-raw .ocr-pre { max-height: 60vh; border: 1px solid var(--border); border-radius: 6px; margin-top: 6px; }
   .kv-list { margin: 0; display: grid; grid-template-columns: 140px 1fr; gap: 6px 10px; font-size: var(--text-sm); }
   .kv-list dt { color: var(--muted); }
   .kv-list dd { margin: 0; font-weight: 500; word-break: break-word; }
 
   /* Split-Screen Evidence Auditor */
   .auditor-layout {
-    display: grid; grid-template-columns: 340px 1fr; gap: 16px; align-items: start;
+    display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 16px; align-items: start;
   }
   .doc-queue {
     background: var(--surface); border: 1px solid var(--border); border-radius: 8px;
@@ -229,7 +284,7 @@
     overflow: hidden;
   }
   .auditor-split {
-    display: grid; grid-template-columns: 1.25fr 1fr; min-height: 620px;
+    display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(320px, 1fr); min-height: 620px;
   }
   .preview-col {
     border-right: 1px solid var(--border); display: flex; flex-direction: column;
@@ -240,14 +295,16 @@
     padding: 8px 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px;
   }
   .preview-stage { flex: 1; min-height: 540px; display: flex; flex-direction: column; }
-  .preview-stage iframe { width: 100%; height: 640px; border: none; background: #ffffff; }
+  .preview-stage iframe { width: 100%; border: none; background: #ffffff; }
+  .stage-fill { height: calc(100vh - 215px); min-height: 520px; max-height: none; }
+  .stage-scroll { overflow: auto; padding: 12px; background: #ffffff; }
   .preview-stage img { max-width: 100%; height: auto; display: block; margin: 0 auto; background: #ffffff; }
   .ocr-pre {
     margin: 0; padding: 14px; font-family: var(--font-mono); font-size: 12.5px; line-height: 1.5;
     white-space: pre-wrap; word-break: break-word; background: #ffffff; color: var(--ink);
-    max-height: 640px; overflow-y: auto; flex: 1;
+    overflow-y: auto; flex: 1;
   }
-  .form-col { padding: 16px 18px; display: flex; flex-direction: column; gap: 12px; overflow-y: auto; max-height: 700px; }
+  .form-col { padding: 16px 18px; display: flex; flex-direction: column; gap: 12px; overflow-y: auto; max-height: calc(100vh - 170px); }
   .field-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   .field { display: flex; flex-direction: column; gap: 4px; font-size: var(--text-sm); }
   .field.full { grid-column: 1 / -1; }
@@ -268,6 +325,10 @@
 
   .hidden { display: none !important; }
 
+  @media (max-width: 1200px) {
+    .pslf-layout.has-detail { grid-template-columns: minmax(0, 1fr); }
+    .month-detail { position: static; max-height: none; }
+  }
   @media (max-width: 1060px) {
     .auditor-layout { grid-template-columns: 1fr; }
     .doc-queue { max-height: 280px; }
@@ -343,6 +404,9 @@ const state = {
   selectedDocId: "",
   docDetail: null,
   previewTab: "file", // "file" or "ocr"
+  docTypeFilter: "all", // all | pdf | image | json | other
+  docJson: null, // { docId, html } formatted preview of the selected JSON document
+  pmtFilter: "all", // payments table filter
 };
 
 function esc(v) {
@@ -432,16 +496,19 @@ async function loadBorrower(bid) {
   state.borrowerData = await apiGet(`/api/borrowers/${encodeURIComponent(bid)}/overview`);
   const loans = state.borrowerData.summary.loans || [];
   if (!state.selectedLoan || !loans.some(l => l.loan_id === state.selectedLoan)) {
-    state.selectedLoan = loans.length ? loans[0].loan_id : "";
+    state.selectedLoan = defaultLoanId(loans);
     state.selectedMonth = null;
   }
   const docs = state.borrowerData.summary.documents || [];
   if (state.selectedDocId && !docs.some(d => d.doc_id === state.selectedDocId)) {
     state.selectedDocId = "";
     state.docDetail = null;
+    state.docJson = null;
   }
   renderActiveView();
 }
+
+// Open the grid on an active loan that has tracked months, not on the oldest (often paid-off) loan.
 
 function renderSwitcher() {
   const sw = document.getElementById("borrower-switcher");
@@ -519,11 +586,12 @@ function renderHouseholdView() {
     const identity = (b.profile && b.profile.nslds_first_name)
       ? `${b.profile.nslds_first_name} ${b.profile.nslds_last_name || ""}`.trim()
       : "Not set";
+    const nslds = k.max_nslds_matched_active == null ? "none" : k.max_nslds_matched_active;
     return `<tr>
       <td><strong>${esc(b.label)}</strong><div style="color:var(--muted)">Identity: ${esc(identity)}</div></td>
       <td class="num">${k.active_loan_count}</td>
       <td class="num">${fmtMoney(k.total_active_balance)}</td>
-      <td class="num">${k.max_fsa_qualifying} / 120</td>
+      <td class="num">${k.max_fsa_qualifying} / 120<div style="color:var(--muted)">NSLDS ${esc(nslds)}</div></td>
       <td class="num">${k.discrepancy_month_rows ? statusPill(k.discrepancy_month_rows, "crit") : "0"}</td>
       <td class="num">${k.buyback_candidate_rows}</td>
       <td class="num">${k.unreviewed_raw_documents ? statusPill(k.unreviewed_raw_documents + " raw", "warn") : k.total_documents}</td>
@@ -538,13 +606,6 @@ function renderHouseholdView() {
       allAlerts.push({ borrower: b.label, ...a });
     }
   }
-  const alertsHtml = allAlerts.length
-    ? allAlerts.map(a => `<div class="alert-row">
-        ${statusPill(a.severity, a.severity === "CRITICAL" ? "crit" : "warn")}
-        <span class="alert-cat">${esc(a.borrower)} / ${esc(a.category)}</span>
-        <span>${esc(a.message)}</span>
-      </div>`).join("")
-    : `<div class="empty-row">No active audit alerts across household vaults.</div>`;
 
   el.innerHTML = `
     <div class="metrics">
@@ -558,14 +619,14 @@ function renderHouseholdView() {
       <div class="panel-header"><h2>Borrower vaults</h2></div>
       <div class="table-wrap">
         <table>
-          <thead><tr><th>Borrower</th><th class="num">Loans</th><th class="num">Active balance</th><th class="num">Max FSA PSLF</th><th class="num">Discrepancies</th><th class="num">Buyback</th><th class="num">Documents</th><th class="num">Inbox</th><th>Action</th></tr></thead>
+          <thead><tr><th>Borrower</th><th class="num">Loans</th><th class="num">Active balance</th><th class="num">PSLF (tracker)</th><th class="num">Discrepancies</th><th class="num">Buyback</th><th class="num">Documents</th><th class="num">Inbox</th><th>Action</th></tr></thead>
           <tbody>${rowsHtml}</tbody>
         </table>
       </div>
     </section>
     <section class="panel">
       <div class="panel-header"><h2>Active household alerts</h2></div>
-      ${alertsHtml}
+      ${renderAlertGroups(allAlerts, "No active audit alerts across household vaults.")}
     </section>
   `;
 }
@@ -583,31 +644,28 @@ function renderOverview() {
   const icloudCount = inbox.icloud_new.length + inbox.icloud_backlog.length;
   const icloudWarn = icloudCount ? ` | ${icloudCount} evicted iCloud placeholder(s) waiting for download` : "";
 
-  const loanRows = (d.summary.loans || []).map(l => {
+  const loans = (d.summary.loans || []).slice().sort((a, b) => (b.active - a.active) || (b.tracked_months - a.tracked_months));
+  const activeLoans = loans.filter(l => l.active);
+  const inactiveLoans = loans.filter(l => !l.active);
+  const loanRow = l => {
     const pctFsa = Math.min(100, (l.fsa_qualifying / 120) * 100).toFixed(1);
     const pctExp = Math.min(100, ((l.expected_qualifying + l.expected_needs_ecf) / 120) * 100).toFixed(1);
-    const nslds = l.nslds_matched_months == null ? "None" : String(l.nslds_matched_months);
+    const nslds = l.nslds_matched_months == null ? "none" : String(l.nslds_matched_months);
     return `<tr>
       <td><button type="button" class="link-btn tabular" onclick="jumpToLoanGrid(${jsArg(l.loan_id)})">${esc(l.loan_id)}</button><div style="color:var(--muted)" class="tabular">${esc(l.fsa_award_id)}</div></td>
       <td>${esc(l.loan_label)}<div style="color:var(--muted)">${esc(l.repayment_plan || "Plan unset")} / ${esc(l.loan_status || "Status unset")}</div></td>
       <td class="num">${fmtMoney(l.total_balance)}<div style="color:var(--muted)">P ${fmtMoney(l.current_principal)} / I ${fmtMoney(l.current_interest)}</div></td>
       <td>
-        <div class="bar-track"><div class="bar-exp" style="width:${pctExp}%"></div><div class="bar-fsa" style="width:${pctFsa}%"></div></div>
-        <div class="tabular">FSA ${l.fsa_qualifying}/120, Exp ${l.expected_qualifying} (+${l.expected_needs_ecf} uncert), NSLDS ${nslds}</div>
+        ${l.tracked_months ? `<div class="bar-track"><div class="bar-exp" style="width:${pctExp}%"></div><div class="bar-fsa" style="width:${pctFsa}%"></div></div>
+        <div class="tabular">Tracker ${l.fsa_qualifying}/120 FSA-qualifying, expected ${l.expected_qualifying} (+${l.expected_needs_ecf} uncertified), NSLDS ${esc(nslds)}</div>` : `<span style="color:var(--muted)">No months tracked${l.nslds_matched_months != null ? ` (NSLDS ${esc(nslds)})` : ""}</span>`}
       </td>
       <td class="num">${l.buyback_candidates}</td>
       <td class="num">${l.discrepancy_months ? statusPill(l.discrepancy_months, "crit") : "0"}</td>
-      <td class="num">${l.remaining_to_120_fsa}</td>
+      <td class="num">${l.tracked_months ? l.remaining_to_120_fsa : "-"}</td>
     </tr>`;
-  }).join("") || `<tr><td colspan="7" class="empty-row">No loans recorded yet. Drop a MyStudentData.txt into 00_inbox/new/, ingest it, and run Sync NSLDS loans.</td></tr>`;
-
-  const alertsHtml = (d.summary.alerts || []).length
-    ? d.summary.alerts.map(a => `<div class="alert-row">
-        ${statusPill(a.severity, a.severity === "CRITICAL" ? "crit" : "warn")}
-        <span class="alert-cat">${esc(a.category)}</span>
-        <span>${esc(a.message)}</span>
-      </div>`).join("")
-    : `<div class="empty-row">No active CRITICAL or WARNING alerts for ${esc(d.borrower.label)}.</div>`;
+  };
+  const loanHead = `<thead><tr><th>Loan</th><th>Details</th><th class="num">Balance</th><th>PSLF count</th><th class="num">Buyback</th><th class="num">Discrepancies</th><th class="num">Remaining (FSA)</th></tr></thead>`;
+  const activeRows = activeLoans.map(loanRow).join("") || `<tr><td colspan="7" class="empty-row">No active loans recorded yet. Drop a MyStudentData.txt into 00_inbox/new/, ingest it, and run Sync NSLDS loans.</td></tr>`;
 
   el.innerHTML = `
     <div class="inbox-bar">
@@ -625,26 +683,26 @@ function renderOverview() {
 
     <div class="metrics">
       <div class="metric"><div class="metric-label">Active balance</div><div class="metric-val">${fmtMoney(k.total_active_balance)}</div><div class="metric-sub">${k.active_loan_count} active loans</div></div>
-      <div class="metric"><div class="metric-label">Highest FSA PSLF count</div><div class="metric-val">${k.max_fsa_qualifying} / 120</div><div class="metric-sub">Expected incl. uncertified: ${k.max_expected_qualifying_incl_uncertified}</div></div>
+      <div class="metric"><div class="metric-label">PSLF count (your tracker)</div><div class="metric-val">${k.max_fsa_qualifying} / 120</div><div class="metric-sub">${esc(pslfCountsLabel(k))}</div></div>
       <div class="metric"><div class="metric-label">Discrepant months</div><div class="metric-val">${k.discrepancy_month_rows}</div><div class="metric-sub">Buyback candidates: ${k.buyback_candidate_rows}</div></div>
       <div class="metric"><div class="metric-label">Documents to audit</div><div class="metric-val">${k.unreviewed_raw_documents}</div><div class="metric-sub">${k.verified_documents} verified of ${k.total_documents} total</div></div>
       <div class="metric"><div class="metric-label">Open disputes</div><div class="metric-val">${k.open_dispute_count}</div><div class="metric-sub">${k.overdue_dispute_count} overdue follow-ups</div></div>
-      <div class="metric"><div class="metric-label">NSLDS snapshots</div><div class="metric-val">${k.nslds_snapshot_count}</div><div class="metric-sub">${k.critical_alert_count} critical, ${k.warning_alert_count} warning</div></div>
+      <div class="metric"><div class="metric-label">NSLDS snapshots</div><div class="metric-val">${k.nslds_snapshot_count}</div><div class="metric-sub">${k.critical_alert_count} critical, ${k.warning_alert_count} warning alerts</div></div>
     </div>
+
+    ${renderAttention(d)}
 
     <section class="panel">
       <div class="panel-header"><h2>Active audit alerts</h2></div>
-      ${alertsHtml}
+      ${renderAlertGroups(d.summary.alerts || [], `No active CRITICAL or WARNING alerts for ${d.borrower.label}.`)}
     </section>
 
     <section class="panel">
-      <div class="panel-header"><h2>Loan balances and PSLF progress</h2></div>
-      <div class="table-wrap">
-        <table>
-          <thead><tr><th>Loan</th><th>Details</th><th class="num">Balance</th><th>PSLF count</th><th class="num">Buyback</th><th class="num">Discrepancies</th><th class="num">Remaining (FSA)</th></tr></thead>
-          <tbody>${loanRows}</tbody>
-        </table>
-      </div>
+      <div class="panel-header"><h2>Active loans and PSLF progress</h2></div>
+      <div class="table-wrap"><table>${loanHead}<tbody>${activeRows}</tbody></table></div>
+      ${inactiveLoans.length ? `<details class="inactive-loans"><summary>${inactiveLoans.length} inactive or consolidated loan(s)</summary>
+        <div class="table-wrap"><table>${loanHead}<tbody>${inactiveLoans.map(loanRow).join("")}</tbody></table></div>
+      </details>` : ""}
     </section>
   `;
 }
@@ -678,7 +736,7 @@ function renderPslfGrid() {
   for (const r of allRows) {
     if (r.loan_id && !loanIds.includes(r.loan_id)) loanIds.push(r.loan_id);
   }
-  if (!state.selectedLoan && loanIds.length) state.selectedLoan = loanIds[0];
+  if (!state.selectedLoan && loanIds.length) state.selectedLoan = defaultLoanId(loans) || loanIds[0];
 
   const rowsForLoan = allRows.filter(r => r.loan_id === state.selectedLoan);
   const byYm = {};
@@ -695,27 +753,52 @@ function renderPslfGrid() {
   }
   const discrepKeys = new Set(Object.keys(discrepMap));
 
-  const loanOptions = loanIds.map(id => {
+  const optFor = id => {
     const meta = loans.find(l => l.loan_id === id);
-    const label = meta ? `${id} (${meta.loan_label})` : id;
+    const label = meta ? `${id} (${meta.loan_label})${meta.tracked_months ? "" : " - no months tracked"}` : id;
     return `<option value="${esc(id)}" ${id === state.selectedLoan ? "selected" : ""}>${esc(label)}</option>`;
-  }).join("");
+  };
+  const isActive = id => { const m = loans.find(l => l.loan_id === id); return !m || m.active; };
+  const activeIds = loanIds.filter(isActive);
+  const inactiveIds = loanIds.filter(id => !isActive(id));
+  const loanOptions = (activeIds.length ? `<optgroup label="Active">${activeIds.map(optFor).join("")}</optgroup>` : "")
+    + (inactiveIds.length ? `<optgroup label="Inactive / consolidated">${inactiveIds.map(optFor).join("")}</optgroup>` : "");
+
+  const meta = loans.find(l => l.loan_id === state.selectedLoan);
+  const loanDiscreps = rowsForLoan.filter(r => discrepKeys.has(r.year_month + "|" + r.loan_id)).length;
+  let statsHtml = "";
+  if (meta && meta.tracked_months) {
+    const pct = Math.min(100, (meta.fsa_qualifying / 120) * 100).toFixed(1);
+    const stat = (label, val, tone) => `<div class="loan-stat${tone ? " tone-" + tone : ""}"><div class="loan-stat-val tabular">${esc(val)}</div><div class="loan-stat-label">${esc(label)}</div></div>`;
+    statsHtml = `<div class="loan-stats">
+      ${stat("FSA-qualifying (tracker)", `${meta.fsa_qualifying} / 120`, "ok")}
+      ${stat("NSLDS matched", meta.nslds_matched_months == null ? "none" : meta.nslds_matched_months, meta.nslds_matched_months != null && meta.nslds_matched_months !== meta.fsa_qualifying ? "warn" : "")}
+      ${stat("Needs employment form", meta.fsa_needs_ecf, meta.fsa_needs_ecf ? "info" : "")}
+      ${stat("Buyback candidates", meta.buyback_candidates, meta.buyback_candidates ? "warn" : "")}
+      ${stat("Discrepancy months", loanDiscreps, loanDiscreps ? "crit" : "")}
+      ${stat("Remaining to 120", meta.remaining_to_120_fsa, "")}
+      ${stat("Remaining with buyback", meta.remaining_with_buyback, "")}
+    </div>
+    <div class="bar-track wide"><div class="bar-fsa" style="width:${pct}%"></div></div>`;
+  }
 
   let matrixHtml = `<div class="empty-row">No PSLF monthly rows tracked for this loan yet. Run ./loanctl generate-pslf-grid -b ${esc(d.borrower.id)} --start YYYY-MM --end YYYY-MM.</div>`;
   if (years.length) {
+    let running = 0;
     const bodyRows = years.map(yr => {
       const cells = MONTHS.map(m => {
         const ym = `${yr}-${m}`;
         const r = byYm[ym];
-        const info = classifyCell(r, discrepKeys);
-        const sel = state.selectedMonth === ym ? " selected" : "";
         if (!r) return `<td class="pslf-cell cell-empty"></td>`;
-        return `<td class="pslf-cell ${info.cls}${sel}" onclick="selectPslfMonth(${jsArg(ym)})" title="${esc(ym)}: FSA=${esc(r.fsa_reported_status || 'unknown')}, MOHELA=${esc(r.mohela_reported_status || 'unknown')}">${esc(info.code)}</td>`;
+        const info = classifyCell(r, discrepKeys);
+        if ((r.fsa_reported_status || "").toLowerCase() === "qualifying") running++;
+        const sel = state.selectedMonth === ym ? " selected" : "";
+        return `<td class="pslf-cell ${info.cls}${sel}" onclick="selectPslfMonth(${jsArg(ym)})" title="${esc(ym)}: FSA=${esc(r.fsa_reported_status || "unknown")}, MOHELA=${esc(r.mohela_reported_status || "unknown")}, running FSA count ${running}">${esc(info.code)}</td>`;
       }).join("");
-      return `<tr><th class="yr-col tabular">${esc(yr)}</th>${cells}</tr>`;
+      return `<tr><th class="yr-col tabular">${esc(yr)}</th>${cells}<td class="run-col tabular">${running}</td></tr>`;
     }).join("");
     matrixHtml = `<div class="table-wrap"><table class="pslf-matrix">
-      <thead><tr><th class="yr-col">Year</th>${MONTH_NAMES.map(m => `<th>${m}</th>`).join("")}</tr></thead>
+      <thead><tr><th class="yr-col">Year</th>${MONTH_NAMES.map(m => `<th>${m}</th>`).join("")}<th class="run-col" title="FSA-qualifying months counted through the end of each year">Running</th></tr></thead>
       <tbody>${bodyRows}</tbody>
     </table></div>`;
   }
@@ -734,35 +817,32 @@ function renderPslfGrid() {
       (!s.end_date || s.end_date.slice(0, 7) >= state.selectedMonth)
     );
 
-    detailHtml = `<div class="month-detail">
-      <div>
+    detailHtml = `<aside class="month-detail">
+      <div class="month-detail-head">
         <h3>Month ${esc(state.selectedMonth)} (${esc(state.selectedLoan)})</h3>
-        <dl class="kv-list">
-          <dt>Expected status</dt><dd>${esc(r.expected_pslf_status || "Unset")}</dd>
-          <dt>FSA reported</dt><dd>${esc(r.fsa_reported_status || "unknown")}</dd>
-          <dt>MOHELA reported</dt><dd>${esc(r.mohela_reported_status || "unknown")}</dd>
-          <dt>Employment cert</dt><dd>${esc(r.employment_certified || "Unset")} (${esc(r.employer_id || "No employer")})</dd>
-          <dt>Plan / status</dt><dd>${esc(r.repayment_plan || "Unset")} / ${esc(r.loan_status || "Unset")}</dd>
-          <dt>Payment made</dt><dd>${esc(r.payment_made || "Unset")}</dd>
-          <dt>Buyback eligible</dt><dd>${esc(r.buyback_eligible || "no")}</dd>
-          <dt>Discrepancy</dt><dd>${dr ? statusPill(dr.discrepancy_flag, "crit") : statusPill("none", "ok")}</dd>
-          <dt>Evidence docs</dt><dd>${renderDocLinks(r.evidence_doc_ids)}</dd>
-          <dt>Notes</dt><dd>${esc(r.notes || "None")}</dd>
-        </dl>
+        <button type="button" class="banner-close" onclick="selectPslfMonth(null)" aria-label="Close month detail">&times;</button>
       </div>
-      <div>
-        <h3>Matching payments (${matchingPayments.length})</h3>
-        ${matchingPayments.length ? matchingPayments.map(p => `<div class="citation-item tabular">
-          <strong>${esc(p.payment_id)}</strong> (${esc(p.payment_date)}): Paid ${fmtMoney(p.amount_paid)} of ${fmtMoney(p.amount_billed)} | Bank: ${esc(p.bank_confirmed || "?")} | Posted: ${esc(p.servicer_posted || "?")} | Docs: ${renderDocLinks(p.evidence_doc_ids)}
-        </div>`).join("") : `<div style="color:var(--muted)">No payments logged for this month.</div>`}
-      </div>
-      <div>
-        <h3>Overlapping status history (${matchingStatuses.length})</h3>
-        ${matchingStatuses.length ? matchingStatuses.map(s => `<div class="citation-item tabular">
-          <strong>${esc(s.status_event_id)}</strong> (${esc(s.effective_date)} to ${esc(s.end_date || "present")}): ${esc(s.loan_status)} / ${esc(s.repayment_plan)} | Counts: ${esc(s.counts_for_pslf || "?")} | Docs: ${renderDocLinks(s.evidence_doc_ids)}
-        </div>`).join("") : `<div style="color:var(--muted)">No status events covering this month.</div>`}
-      </div>
-    </div>`;
+      <dl class="kv-list">
+        <dt>Expected status</dt><dd>${esc(r.expected_pslf_status || "Unset")}</dd>
+        <dt>FSA reported</dt><dd>${esc(r.fsa_reported_status || "unknown")}</dd>
+        <dt>MOHELA reported</dt><dd>${esc(r.mohela_reported_status || "unknown")}</dd>
+        <dt>Employment cert</dt><dd>${esc(r.employment_certified || "Unset")} (${esc(r.employer_id || "No employer")})</dd>
+        <dt>Plan / status</dt><dd>${esc(r.repayment_plan || "Unset")} / ${esc(r.loan_status || "Unset")}</dd>
+        <dt>Payment made</dt><dd>${esc(r.payment_made || "Unset")}</dd>
+        <dt>Buyback eligible</dt><dd>${esc(r.buyback_eligible || "no")}</dd>
+        <dt>Discrepancy</dt><dd>${dr ? statusPill(dr.discrepancy_flag, "crit") : statusPill("none", "ok")}</dd>
+        <dt>Evidence docs</dt><dd>${renderDocLinks(r.evidence_doc_ids)}</dd>
+        <dt>Notes</dt><dd>${esc(r.notes || "None")}</dd>
+      </dl>
+      <h3>Matching payments (${matchingPayments.length})</h3>
+      ${matchingPayments.length ? matchingPayments.map(p => `<div class="citation-item tabular">
+        <strong>${esc(p.payment_id)}</strong> (${esc(p.payment_date)}): Paid ${fmtMoney(p.amount_paid)} of ${fmtMoney(p.amount_billed)} | Bank: ${esc(p.bank_confirmed || "?")} | Posted: ${esc(p.servicer_posted || "?")} | Docs: ${renderDocLinks(p.evidence_doc_ids)}
+      </div>`).join("") : `<div style="color:var(--muted)">No payments logged for this month.</div>`}
+      <h3 style="margin-top:12px">Overlapping status history (${matchingStatuses.length})</h3>
+      ${matchingStatuses.length ? matchingStatuses.map(s => `<div class="citation-item tabular">
+        <strong>${esc(s.status_event_id)}</strong> (${esc(s.effective_date)} to ${esc(s.end_date || "present")}): ${esc(s.loan_status)} / ${esc(s.repayment_plan)} | Counts: ${esc(s.counts_for_pslf || "?")} | Docs: ${renderDocLinks(s.evidence_doc_ids)}
+      </div>`).join("") : `<div style="color:var(--muted)">No status events covering this month.</div>`}
+    </aside>`;
   }
 
   el.innerHTML = `<section class="panel">
@@ -773,6 +853,7 @@ function renderPslfGrid() {
         <select id="pslf-loan-select" onchange="changePslfLoan(this.value)">${loanOptions || "<option>No loans</option>"}</select>
       </div>
     </div>
+    ${statsHtml}
     <div class="legend">
       <span class="legend-item"><span class="swatch" style="background:#dcfce7"></span> Q: Qualifying (FSA)</span>
       <span class="legend-item"><span class="swatch" style="background:#e0f2fe"></span> E: Needs ECF</span>
@@ -780,9 +861,12 @@ function renderPslfGrid() {
       <span class="legend-item"><span class="swatch" style="background:#fee2e2"></span> !: Discrepancy</span>
       <span class="legend-item"><span class="swatch" style="background:#e5e7eb"></span> X: Ineligible / missing</span>
       <span class="legend-item"><span class="swatch" style="background:#f3f4f6"></span> ?: Unverified</span>
+      <span class="legend-item" style="margin-left:auto">Click a month for details</span>
     </div>
-    ${matrixHtml}
-    ${detailHtml}
+    <div class="pslf-layout${detailHtml ? " has-detail" : ""}">
+      <div>${matrixHtml}</div>
+      ${detailHtml}
+    </div>
   </section>`;
 }
 
@@ -798,19 +882,28 @@ function selectPslfMonth(ym) {
 }
 
 async function openDocAuditor(docId) {
-  state.selectedDocId = docId;
-  state.previewTab = "file";
   selectTab("evidence");
   await loadDocDetail(docId);
 }
 
 async function loadDocDetail(docId) {
+  // A different document always opens on its original file; reloading the same one
+  // (Refresh, Save) keeps whichever preview tab the user had chosen.
+  if (docId !== state.selectedDocId) {
+    state.previewTab = "file";
+    state.docJson = null;
+  }
   state.selectedDocId = docId;
   state.docDetail = null;
   renderEvidenceAuditor();
   try {
     state.docDetail = await apiGet(`/api/borrowers/${encodeURIComponent(state.mode)}/docs/${encodeURIComponent(docId)}/detail`);
-    renderEvidenceAuditor();
+    if (state.selectedDocId !== docId) return;
+    renderDocPane();
+    const ext = (state.docDetail.doc.file_ext || "").toLowerCase();
+    if (ext === "json" && state.docDetail.sha_status === "verified" && (!state.docJson || state.docJson.docId !== docId)) {
+      await loadJsonPreview(docId, state.docDetail.file_url);
+    }
   } catch (err) {
     showBanner("crit", "Failed to load document detail", [err.message]);
   }
@@ -818,170 +911,41 @@ async function loadDocDetail(docId) {
 
 function renderEvidenceAuditor() {
   const el = document.getElementById("view-evidence");
-  const d = state.borrowerData;
-  const docs = (d.summary.documents || []).slice().reverse();
-  const needle = (state.docSearch || "").trim().toLowerCase();
-  const filtered = docs.filter(doc => {
-    const rs = (doc.review_status || "raw").toLowerCase();
-    if (state.docFilterStatus !== "all" && rs !== state.docFilterStatus) return false;
-    if (!needle) return true;
-    const hay = `${doc.doc_id} ${doc.original_filename} ${doc.source} ${doc.doc_type} ${doc.document_date} ${doc.tags} ${doc.notes}`.toLowerCase();
-    return hay.includes(needle);
-  });
-
-  const queueHtml = filtered.length
-    ? filtered.map(doc => {
-        const rs = (doc.review_status || "raw").toLowerCase();
-        const active = doc.doc_id === state.selectedDocId ? " active" : "";
-        return `<div class="queue-item${active}" onclick="loadDocDetail(${jsArg(doc.doc_id)})">
-          <div class="queue-item-top">
-            <span class="tabular">${esc(doc.doc_id)}</span>
-            ${statusPill(rs, reviewTone(rs))}
-          </div>
-          <div class="queue-item-name">${esc(doc.original_filename)}</div>
-          <div style="font-size:12.5px;color:var(--muted)" class="tabular">${esc(doc.document_date || "undated")} / ${esc(doc.source)} / ${esc(doc.doc_type)}</div>
-        </div>`;
-      }).join("")
-    : `<div class="empty-row">No archived documents match this filter.</div>`;
-
-  let rightHtml = `<div class="empty-row" style="padding:80px 24px">Select a document from the queue to inspect the archived PDF or screenshot side-by-side with OCR text, SHA-256 verification, citations, and audit controls.</div>`;
-  if (state.selectedDocId && !state.docDetail) {
-    rightHtml = `<div class="empty-row" style="padding:80px 24px">Loading ${esc(state.selectedDocId)}...</div>`;
-  } else if (state.docDetail) {
-    const det = state.docDetail;
-    const doc = det.doc;
-    const ext = (doc.file_ext || "").toLowerCase();
-    const shaTone = det.sha_status === "verified" ? "ok" : "crit";
-
-    let stageHtml = "";
-    if (state.previewTab === "ocr") {
-      stageHtml = `<pre class="ocr-pre">${esc(det.extracted_text || "(No extracted text)")}</pre>`;
-    } else if (det.sha_status === "missing_file" || det.sha_status === "icloud_evicted") {
-      stageHtml = `<div class="empty-row" style="padding:60px 24px">Archived file is not available locally (${esc(det.sha_status)}). Switch to Extracted OCR text or download the iCloud file locally.</div>`;
-    } else if (ext === "pdf") {
-      stageHtml = `<iframe src="${esc(det.file_url)}" title="${esc(doc.original_filename)}"></iframe>`;
-    } else if (["png", "jpg", "jpeg", "webp", "gif"].includes(ext)) {
-      stageHtml = `<div style="padding:12px;overflow:auto;max-height:640px"><img src="${esc(det.file_url)}" alt="${esc(doc.original_filename)}"></div>`;
-    } else if (["txt", "csv", "json", "md", "eml"].includes(ext)) {
-      stageHtml = `<iframe src="${esc(det.file_url)}" title="${esc(doc.original_filename)}"></iframe>`;
-    } else {
-      stageHtml = `<div class="empty-row" style="padding:60px 24px">Inline preview unavailable for .${esc(ext)}. <a href="${esc(det.file_url)}" target="_blank" rel="noopener">Open file</a></div>`;
-    }
-
-    const sourceEnum = (d.enums["document_manifest.csv"] && d.enums["document_manifest.csv"].source) || [];
-    const statusEnum = (d.enums["document_manifest.csv"] && d.enums["document_manifest.csv"].review_status) || [];
-
-    const citTables = Object.entries(det.citations || {});
-    const citationsHtml = citTables.length
-      ? citTables.map(([tbl, rows]) => `<div class="citation-item">
-          <strong>${esc(tbl)}</strong> (${rows.length} row${rows.length === 1 ? "" : "s"}):
-          ${rows.slice(0, 8).map(r => {
-            const key = r.year_month ? `${r.year_month} (${r.loan_id})` : (r.payment_id || r.status_event_id || r.dispute_id || r.comm_id || r.employer_id || "row");
-            return `<span class="tabular" style="margin-left:6px">${esc(key)}</span>`;
-          }).join(", ")}
-        </div>`).join("")
-      : `<div style="color:var(--muted)">Not cited in any ledger rows yet.</div>`;
-
-    rightHtml = `<div class="auditor-split">
-      <div class="preview-col">
-        <div class="preview-bar">
-          <div class="segmented">
-            <button type="button" class="${state.previewTab === "file" ? "active" : ""}" onclick="setPreviewTab('file')">Original file</button>
-            <button type="button" class="${state.previewTab === "ocr" ? "active" : ""}" onclick="setPreviewTab('ocr')">Extracted text (${esc(doc.text_chars || 0)})</button>
-          </div>
-          <div>${statusPill("SHA-256: " + det.sha_status, shaTone)}</div>
+  if (!el.querySelector("#doc-queue-list")) {
+    // Built once: the search box must survive re-renders or it loses focus after each keystroke.
+    el.innerHTML = `<div class="auditor-layout">
+      <aside class="doc-queue">
+        <div class="queue-controls">
+          <input id="doc-search" type="search" placeholder="Filter by ID, file, source, date, note..." oninput="onDocSearch(this.value)">
+          <div id="doc-status-filter" class="segmented seg-full"></div>
+          <div id="doc-type-filter" class="segmented seg-full"></div>
+          <div id="doc-queue-count" class="queue-count"></div>
         </div>
-        <div class="preview-stage">${stageHtml}</div>
-      </div>
-
-      <form class="form-col" onsubmit="saveDocAudit(event)">
-        <div>
-          <h3 class="tabular">${esc(doc.doc_id)}</h3>
-          <div style="color:var(--muted);font-size:13px;word-break:break-all">${esc(doc.original_filename)}</div>
-        </div>
-        <div class="field-grid">
-          <div class="field">
-            <label for="ed-review">Review status</label>
-            <select id="ed-review">${statusEnum.map(s => `<option value="${esc(s)}" ${s === doc.review_status ? "selected" : ""}>${esc(s)}</option>`).join("")}</select>
-          </div>
-          <div class="field">
-            <label for="ed-date">Document date (YYYY-MM-DD)</label>
-            <input id="ed-date" type="text" placeholder="YYYY-MM-DD" value="${esc(doc.document_date || "")}">
-          </div>
-          <div class="field">
-            <label for="ed-source">Source</label>
-            <select id="ed-source">${sourceEnum.map(s => `<option value="${esc(s)}" ${s === doc.source ? "selected" : ""}>${esc(s)}</option>`).join("")}</select>
-          </div>
-          <div class="field">
-            <label for="ed-doctype">Document type</label>
-            <input id="ed-doctype" type="text" value="${esc(doc.doc_type || "")}">
-          </div>
-          <div class="field">
-            <label for="ed-pstart">Period start</label>
-            <input id="ed-pstart" type="text" placeholder="YYYY-MM-DD" value="${esc(doc.period_start || "")}">
-          </div>
-          <div class="field">
-            <label for="ed-pend">Period end</label>
-            <input id="ed-pend" type="text" placeholder="YYYY-MM-DD" value="${esc(doc.period_end || "")}">
-          </div>
-          <div class="field">
-            <label for="ed-loans">Loan IDs</label>
-            <input id="ed-loans" type="text" placeholder="LOAN-01;LOAN-02" value="${esc(doc.loan_ids || "")}">
-          </div>
-          <div class="field">
-            <label for="ed-tags">Tags</label>
-            <input id="ed-tags" type="text" placeholder="backlog;ecf" value="${esc(doc.tags || "")}">
-          </div>
-          <div class="field full">
-            <label for="ed-notes">Audit notes</label>
-            <textarea id="ed-notes">${esc(doc.notes || "")}</textarea>
-          </div>
-        </div>
-        <div class="form-actions">
-          <div style="display:flex;gap:6px">
-            <button type="button" class="btn" onclick="quickVerifyDoc('cataloged')">Mark cataloged</button>
-            <button type="button" class="btn" onclick="quickVerifyDoc('verified')">Mark verified</button>
-          </div>
-          <button type="submit" class="btn btn-primary">Save changes</button>
-        </div>
-        <div class="citations-box">
-          <h3>Ledger citations</h3>
-          ${citationsHtml}
-          <div style="margin-top:8px;color:var(--muted);word-break:break-all" class="tabular">SHA-256: ${esc(doc.sha256 || "Missing")}</div>
-        </div>
-      </form>
+        <div class="queue-list" id="doc-queue-list"></div>
+        <div class="queue-hint"><kbd>J</kbd>/<kbd>K</kbd> next / previous &middot; <kbd>R</kbd> next raw</div>
+      </aside>
+      <div class="auditor-pane" id="doc-pane"></div>
     </div>`;
   }
-
-  el.innerHTML = `<div class="auditor-layout">
-    <aside class="doc-queue">
-      <div class="queue-controls">
-        <input type="text" placeholder="Filter by ID, file, source, date, note..." value="${esc(state.docSearch)}" oninput="onDocSearch(this.value)">
-        <div class="segmented" style="width:100%;justify-content:space-between">
-          ${["all", "raw", "cataloged", "verified"].map(st =>
-            `<button type="button" style="flex:1;padding:4px 6px" class="${state.docFilterStatus === st ? "active" : ""}" onclick="setDocFilter(${jsArg(st)})">${st === "all" ? "All" : st[0].toUpperCase() + st.slice(1)}</button>`
-          ).join("")}
-        </div>
-      </div>
-      <div class="queue-list">${queueHtml}</div>
-    </aside>
-    <div class="auditor-pane">${rightHtml}</div>
-  </div>`;
+  const search = document.getElementById("doc-search");
+  if (search.value !== state.docSearch) search.value = state.docSearch;
+  renderDocQueue();
+  renderDocPane();
 }
 
 function setDocFilter(st) {
   state.docFilterStatus = st;
-  renderEvidenceAuditor();
+  renderDocQueue();
 }
 
 function onDocSearch(q) {
   state.docSearch = q;
-  renderEvidenceAuditor();
+  renderDocQueue();
 }
 
 function setPreviewTab(tab) {
   state.previewTab = tab;
-  renderEvidenceAuditor();
+  renderDocPane();
 }
 
 async function saveDocAudit(ev) {
@@ -1017,10 +981,26 @@ async function quickVerifyDoc(newStatus) {
 function renderPaymentsView() {
   const el = document.getElementById("view-payments");
   const d = state.borrowerData;
-  const anomalyIds = new Set((d.summary.payment_anomalies || []).map(p => p.payment_id));
+  const reasons = {};
+  for (const p of (d.summary.payment_anomalies || [])) reasons[p.payment_id] = p.anomaly_reasons || p.discrepancy_flag || "anomaly";
+  const pays = d.payments || [];
+  const paid = p => Number(p.amount_paid || 0);
+  const confirmed = p => (p.bank_confirmed || "").toLowerCase() === "yes";
+  const notCounted = pays.filter(p => paid(p) > 0 && (p.pslf_counted || "").toLowerCase() === "no");
+  const unconfirmed = pays.filter(p => paid(p) > 0 && !confirmed(p));
+  const totalPaid = pays.reduce((s, p) => s + paid(p), 0);
+  const notCountedSum = notCounted.reduce((s, p) => s + paid(p), 0);
 
-  const payRows = (d.payments || []).slice().reverse().map(p => {
-    const isBad = anomalyIds.has(p.payment_id);
+  const filt = state.pmtFilter || "all";
+  const shown = pays.filter(p => filt === "all" || (filt === "anomalies" && reasons[p.payment_id]) || (filt === "unconfirmed" && paid(p) > 0 && !confirmed(p)) || (filt === "notcounted" && notCounted.includes(p)));
+  const yn = (v, goodTone) => {
+    const s = (v || "").toLowerCase();
+    if (s === "yes") return statusPill("yes", goodTone);
+    if (s === "no") return statusPill("no", "warn");
+    return statusPill(v || "?", "muted");
+  };
+  const payRows = shown.slice().reverse().map(p => {
+    const why = reasons[p.payment_id];
     return `<tr>
       <td class="tabular"><strong>${esc(p.payment_id)}</strong></td>
       <td class="tabular">${esc(p.payment_date || p.due_date)}</td>
@@ -1028,11 +1008,13 @@ function renderPaymentsView() {
       <td>${esc(p.servicer)}</td>
       <td class="num">${fmtMoney(p.amount_billed)}</td>
       <td class="num">${fmtMoney(p.amount_paid)}</td>
-      <td>${esc(p.bank_confirmed || "?")} / ${esc(p.servicer_posted || "?")}</td>
-      <td>${isBad ? statusPill(p.discrepancy_flag || "anomaly", "crit") : statusPill("ok", "ok")}</td>
+      <td>${yn(p.bank_confirmed, "ok")}</td>
+      <td>${yn(p.servicer_posted, "ok")}</td>
+      <td>${yn(p.pslf_counted, "ok")}</td>
+      <td>${why ? `<span class="st st-crit" title="${esc(why)}">${esc(why.replace(/flagged:|;.*$/g, "") || "anomaly")}</span>` : statusPill("ok", "ok")}</td>
       <td>${renderDocLinks(p.evidence_doc_ids)}</td>
     </tr>`;
-  }).join("") || `<tr><td colspan="9" class="empty-row">No payments logged in payments_ledger.csv yet.</td></tr>`;
+  }).join("") || `<tr><td colspan="11" class="empty-row">${pays.length ? "No payments match this filter." : "No payments logged in payments_ledger.csv yet."}</td></tr>`;
 
   const stRows = (d.summary.status_history || []).slice().reverse().map(s => `<tr>
     <td class="tabular"><strong>${esc(s.status_event_id)}</strong></td>
@@ -1045,12 +1027,27 @@ function renderPaymentsView() {
     <td>${renderDocLinks(s.evidence_doc_ids)}</td>
   </tr>`).join("") || `<tr><td colspan="8" class="empty-row">No status events logged in status_history.csv yet.</td></tr>`;
 
+  const fbtn = (key, label, n) => `<button type="button" class="${filt === key ? "active" : ""}" onclick="setPmtFilter(${jsArg(key)})">${esc(label)} <span class="seg-count">${n}</span></button>`;
   el.innerHTML = `
+    <div class="metrics">
+      <div class="metric"><div class="metric-label">Payments logged</div><div class="metric-val">${pays.length}</div><div class="metric-sub">${fmtMoney(totalPaid)} paid in total</div></div>
+      <div class="metric"><div class="metric-label">Paid but not PSLF-counted</div><div class="metric-val">${notCounted.length}</div><div class="metric-sub">${fmtMoney(notCountedSum)}</div></div>
+      <div class="metric"><div class="metric-label">Bank-confirmed</div><div class="metric-val">${pays.filter(confirmed).length} / ${pays.length}</div><div class="metric-sub">${unconfirmed.length} paid without a bank statement match</div></div>
+      <div class="metric"><div class="metric-label">Anomalies</div><div class="metric-val">${Object.keys(reasons).length}</div><div class="metric-sub">flagged by reconcile</div></div>
+    </div>
     <section class="panel">
-      <div class="panel-header"><h2>Payments ledger (${(d.payments || []).length})</h2></div>
+      <div class="panel-header">
+        <h2>Payments ledger</h2>
+        <div class="segmented">
+          ${fbtn("all", "All", pays.length)}
+          ${fbtn("anomalies", "Anomalies", Object.keys(reasons).length)}
+          ${fbtn("notcounted", "Not PSLF-counted", notCounted.length)}
+          ${fbtn("unconfirmed", "Needs bank match", unconfirmed.length)}
+        </div>
+      </div>
       <div class="table-wrap">
         <table>
-          <thead><tr><th>Payment ID</th><th>Date</th><th>Loan</th><th>Servicer</th><th class="num">Billed</th><th class="num">Paid</th><th>Bank / Posted</th><th>Audit</th><th>Evidence</th></tr></thead>
+          <thead><tr><th>Payment ID</th><th>Date</th><th>Loan</th><th>Servicer</th><th class="num">Billed</th><th class="num">Paid</th><th>Bank</th><th>Posted</th><th>PSLF counted</th><th>Audit</th><th>Evidence</th></tr></thead>
           <tbody>${payRows}</tbody>
         </table>
       </div>
@@ -1107,7 +1104,7 @@ function renderNsldsView() {
     <section class="panel">
       <div class="panel-header"><h2>FSA NSLDS / MyAidData snapshots (${snaps.length})</h2></div>
       <div class="table-wrap"><table>
-        <thead><tr><th>Snapshot date</th><th>Source doc</th><th class="num">Loans</th><th class="num">Total balance</th><th class="num">Max PSLF matched</th><th>Parse status</th></tr></thead>
+        <thead><tr><th>Snapshot date</th><th>Source doc</th><th class="num">Loans</th><th class="num">Total balance</th><th class="num" title="Highest cumulative PSLF count NSLDS reports for any single loan, including paid-off or consolidated loans">Max PSLF matched (any loan)</th><th>Parse status</th></tr></thead>
         <tbody>${snapRows}</tbody>
       </table></div>
     </section>
@@ -1131,7 +1128,7 @@ function renderDisputesView() {
       <td>${statusPill(dp.status || "open", tone)}</td>
       <td class="tabular">${esc(dp.case_number || "Pending")}</td>
       <td class="tabular">${esc(dp.next_followup_date || "None")}</td>
-      <td>${esc(dp.summary)}<div style="margin-top:4px">Evidence: ${renderDocLinks(dp.evidence_doc_ids)}</div></td>
+      <td class="wrap-cell">${esc(dp.summary)}<div style="margin-top:4px">Evidence: ${renderDocLinks(dp.evidence_doc_ids)}</div></td>
       <td><button type="button" class="btn" onclick="runAction('export-packet', {dispute_id:${jsArg(dp.dispute_id)}})">Export packet</button></td>
     </tr>`;
   }).join("") || `<tr><td colspan="8" class="empty-row">No disputes logged yet. Create one with ./loanctl new-dispute -b ${esc(d.borrower.id)}.</td></tr>`;
@@ -1141,7 +1138,7 @@ function renderDisputesView() {
     <td>${esc(c.counterparty)} (${esc(c.channel)})</td>
     <td class="tabular">${esc(c.reference_number || "None")}</td>
     <td class="tabular">${esc(c.dispute_id || "None")}</td>
-    <td>${esc(c.summary)}${c.promises_made ? `<div style="color:var(--muted)">Promise: ${esc(c.promises_made)}</div>` : ""}</td>
+    <td class="wrap-cell">${esc(c.summary)}${c.promises_made ? `<div style="color:var(--muted)">Promise: ${esc(c.promises_made)}</div>` : ""}</td>
     <td>${renderDocLinks(c.evidence_doc_ids)}</td>
   </tr>`).join("") || `<tr><td colspan="6" class="empty-row">No communications logged yet.</td></tr>`;
 
@@ -1204,6 +1201,412 @@ async function runAction(action, body) {
   }
 }
 
+async function loadJsonPreview(docId, url) {
+  let html;
+  try {
+    const res = await fetch(url, { cache: "no-store", headers: { "X-Loanctl-Token": CSRF_TOKEN } });
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    const text = await res.text();
+    html = renderJsonDocument(JSON.parse(text));
+  } catch (err) {
+    html = `<div class="empty-row">Could not format this JSON (${esc(err.message)}). Use Extracted text to see it raw.</div>`;
+  }
+  if (state.selectedDocId !== docId) return;
+  state.docJson = { docId, html };
+  renderDocPane();
+}
+
+function cleanCell(v) {
+  if (v == null) return "";
+  if (typeof v === "object") return JSON.stringify(v);
+  return String(v).replace(/^\s*Hide more information/i, "").replace(/\s+/g, " ").trim();
+}
+
+function renderJsonTable(headers, rows, limit) {
+  // MOHELA page captures prepend a cell holding the whole row's collapsed text; drop it so columns line up.
+  const shown = rows.slice(0, limit).map(r => {
+    if (Array.isArray(r) && r.length === headers.length + 1 && cleanCell(r[0]).includes(cleanCell(r[1]))) return r.slice(1);
+    return r;
+  });
+  const more = rows.length > limit ? `<div class="json-more">Showing ${limit} of ${rows.length} rows. Use Extracted text for the rest.</div>` : "";
+  return `<div class="table-wrap"><table class="json-table">
+    <thead><tr>${headers.map(h => `<th>${esc(h)}</th>`).join("")}</tr></thead>
+    <tbody>${shown.map(r => `<tr>${headers.map((h, i) => `<td>${esc(cleanCell(Array.isArray(r) ? r[i] : r[h]))}</td>`).join("")}</tr>`).join("")}</tbody>
+  </table></div>${more}`;
+}
+
+function renderJsonDocument(obj) {
+  const LIMIT = 400;
+  const parts = [];
+  if (obj && typeof obj === "object" && !Array.isArray(obj)) {
+    const meta = ["url", "display", "dateRange", "capturedAt"].filter(k => obj[k] != null && typeof obj[k] !== "object");
+    if (meta.length) {
+      parts.push(`<dl class="kv-list json-meta">${meta.map(k => `<dt>${esc(k)}</dt><dd>${esc(obj[k])}</dd>`).join("")}</dl>`);
+    }
+    if (Array.isArray(obj.tables)) {
+      obj.tables.forEach((t, idx) => {
+        if (t && Array.isArray(t.headers) && Array.isArray(t.rows)) {
+          parts.push(`<h3 class="json-h">Table ${idx + 1} (${t.rows.length} rows)</h3>` + renderJsonTable(t.headers, t.rows, LIMIT));
+        }
+      });
+    }
+    for (const [k, v] of Object.entries(obj)) {
+      if (k === "tables") continue;
+      if (Array.isArray(v) && v.length && v.every(x => x && typeof x === "object" && !Array.isArray(x))) {
+        const headers = [...new Set(v.flatMap(x => Object.keys(x)))].slice(0, 14);
+        parts.push(`<h3 class="json-h">${esc(k)} (${v.length})</h3>` + renderJsonTable(headers, v, LIMIT));
+      }
+    }
+  } else if (Array.isArray(obj) && obj.length && obj.every(x => x && typeof x === "object" && !Array.isArray(x))) {
+    const headers = [...new Set(obj.flatMap(x => Object.keys(x)))].slice(0, 14);
+    parts.push(renderJsonTable(headers, obj, LIMIT));
+  }
+  const pretty = JSON.stringify(obj, null, 2);
+  const raw = `<details class="json-raw" ${parts.length ? "" : "open"}><summary>Formatted JSON (${pretty.length.toLocaleString()} characters)</summary><pre class="ocr-pre">${esc(pretty.length > 400000 ? pretty.slice(0, 400000) + "\n... (truncated)" : pretty)}</pre></details>`;
+  return `<div class="json-view">${parts.join("")}${raw}</div>`;
+}
+
+function docKind(doc) {
+  const ext = (doc.file_ext || "").toLowerCase();
+  if (ext === "pdf") return "pdf";
+  if (["png", "jpg", "jpeg", "webp", "gif", "heic", "tif", "tiff"].includes(ext)) return "image";
+  if (ext === "json") return "json";
+  return "other";
+}
+
+function sortedFilteredDocs() {
+  const d = state.borrowerData;
+  const docs = (d.summary.documents || []).slice().sort((a, b) => {
+    const da = a.document_date || "", db = b.document_date || "";
+    if (da !== db) {
+      if (!da) return 1;
+      if (!db) return -1;
+      return da < db ? 1 : -1;
+    }
+    return (a.doc_id || "") < (b.doc_id || "") ? 1 : -1;
+  });
+  const needle = (state.docSearch || "").trim().toLowerCase();
+  return docs.filter(doc => {
+    const rs = (doc.review_status || "raw").toLowerCase();
+    if (state.docFilterStatus !== "all" && rs !== state.docFilterStatus) return false;
+    if (state.docTypeFilter !== "all" && docKind(doc) !== state.docTypeFilter) return false;
+    if (!needle) return true;
+    const hay = `${doc.doc_id} ${doc.original_filename} ${doc.file_ext} ${doc.source} ${doc.doc_type} ${doc.document_date} ${doc.tags} ${doc.notes}`.toLowerCase();
+    return hay.includes(needle);
+  });
+}
+
+function renderDocQueue() {
+  const listEl = document.getElementById("doc-queue-list");
+  if (!listEl) return;
+  const all = state.borrowerData.summary.documents || [];
+  const statusCounts = { all: all.length, raw: 0, cataloged: 0, verified: 0 };
+  const typeCounts = { all: all.length, pdf: 0, image: 0, json: 0, other: 0 };
+  for (const doc of all) {
+    const rs = (doc.review_status || "raw").toLowerCase();
+    if (rs in statusCounts) statusCounts[rs]++;
+    typeCounts[docKind(doc)]++;
+  }
+  document.getElementById("doc-status-filter").innerHTML = ["all", "raw", "cataloged", "verified"].map(st =>
+    `<button type="button" class="${state.docFilterStatus === st ? "active" : ""}" onclick="setDocFilter(${jsArg(st)})">${st === "all" ? "All" : st[0].toUpperCase() + st.slice(1)} <span class="seg-count">${statusCounts[st]}</span></button>`
+  ).join("");
+  const typeLabels = { all: "Any", pdf: "PDF", image: "Image", json: "JSON", other: "Other" };
+  document.getElementById("doc-type-filter").innerHTML = ["all", "pdf", "image", "json", "other"].filter(t => t === "all" || typeCounts[t]).map(t =>
+    `<button type="button" class="${state.docTypeFilter === t ? "active" : ""}" onclick="setDocTypeFilter(${jsArg(t)})">${typeLabels[t]}${t === "all" ? "" : ` <span class="seg-count">${typeCounts[t]}</span>`}</button>`
+  ).join("");
+
+  const filtered = sortedFilteredDocs();
+  document.getElementById("doc-queue-count").textContent = `${filtered.length} of ${all.length} documents, newest first`;
+  listEl.innerHTML = filtered.length
+    ? filtered.map(doc => {
+        const rs = (doc.review_status || "raw").toLowerCase();
+        const active = doc.doc_id === state.selectedDocId ? " active" : "";
+        const ext = (doc.file_ext || "?").toUpperCase();
+        return `<div class="queue-item${active}" data-doc="${esc(doc.doc_id)}" onclick="loadDocDetail(${jsArg(doc.doc_id)})">
+          <div class="queue-item-top">
+            <span class="tabular">${esc(doc.doc_id)}</span>
+            <span><span class="ext-badge ext-${esc(docKind(doc))}">${esc(ext)}</span> ${statusPill(rs, reviewTone(rs))}</span>
+          </div>
+          <div class="queue-item-name" title="${esc(doc.original_filename)}">${esc(doc.original_filename)}</div>
+          <div class="queue-item-meta tabular">${esc(doc.document_date || "undated")} / ${esc(doc.source)} / ${esc(doc.doc_type)}</div>
+        </div>`;
+      }).join("")
+    : `<div class="empty-row">No archived documents match this filter.</div>`;
+}
+
+function renderDocPane() {
+  const paneEl = document.getElementById("doc-pane");
+  if (!paneEl) return;
+  const d = state.borrowerData;
+  if (!state.selectedDocId) {
+    paneEl.innerHTML = `<div class="empty-row" style="padding:80px 24px">Select a document from the queue to inspect the archived PDF or screenshot side-by-side with OCR text, SHA-256 verification, citations, and audit controls.</div>`;
+    return;
+  }
+  if (!state.docDetail) {
+    paneEl.innerHTML = `<div class="empty-row" style="padding:80px 24px">Loading ${esc(state.selectedDocId)}...</div>`;
+    return;
+  }
+  const det = state.docDetail;
+  const doc = det.doc;
+  const ext = (doc.file_ext || "").toLowerCase();
+  const shaTone = det.sha_status === "verified" ? "ok" : "crit";
+
+  let stageHtml = "";
+  if (state.previewTab === "ocr") {
+    stageHtml = `<pre class="ocr-pre stage-fill">${esc(det.extracted_text || "(No extracted text)")}</pre>`;
+  } else if (det.sha_status === "missing_file" || det.sha_status === "icloud_evicted") {
+    stageHtml = `<div class="empty-row" style="padding:60px 24px">Archived file is not available locally (${esc(det.sha_status)}). Switch to Extracted text or download the iCloud file locally.</div>`;
+  } else if (ext === "pdf") {
+    stageHtml = `<iframe class="stage-fill" src="${esc(det.file_url + "#view=FitH&navpanes=0&pagemode=none")}" title="${esc(doc.original_filename)}"></iframe>`;
+  } else if (["png", "jpg", "jpeg", "webp", "gif"].includes(ext)) {
+    stageHtml = `<div class="stage-fill stage-scroll"><a href="${esc(det.file_url)}" target="_blank" rel="noopener" title="Open full size"><img src="${esc(det.file_url)}" alt="${esc(doc.original_filename)}"></a></div>`;
+  } else if (ext === "json") {
+    stageHtml = state.docJson && state.docJson.docId === doc.doc_id
+      ? `<div class="stage-fill stage-scroll">${state.docJson.html}</div>`
+      : `<div class="empty-row" style="padding:60px 24px">Formatting JSON...</div>`;
+  } else if (["txt", "csv", "md", "eml"].includes(ext)) {
+    stageHtml = `<iframe class="stage-fill" src="${esc(det.file_url)}" title="${esc(doc.original_filename)}"></iframe>`;
+  } else {
+    stageHtml = `<div class="empty-row" style="padding:60px 24px">Inline preview unavailable for .${esc(ext)}. <a href="${esc(det.file_url)}" target="_blank" rel="noopener">Open file</a></div>`;
+  }
+
+  const sourceEnum = (d.enums["document_manifest.csv"] && d.enums["document_manifest.csv"].source) || [];
+  const statusEnum = (d.enums["document_manifest.csv"] && d.enums["document_manifest.csv"].review_status) || [];
+
+  const citTables = Object.entries(det.citations || {});
+  const citationsHtml = citTables.length
+    ? citTables.map(([tbl, rows]) => `<div class="citation-item">
+        <strong>${esc(tbl)}</strong> (${rows.length} row${rows.length === 1 ? "" : "s"}):
+        ${rows.slice(0, 8).map(r => {
+          const key = r.year_month ? `${r.year_month} (${r.loan_id})` : (r.payment_id || r.status_event_id || r.dispute_id || r.comm_id || r.employer_id || "row");
+          return `<span class="tabular" style="margin-left:6px">${esc(key)}</span>`;
+        }).join(", ")}${rows.length > 8 ? ` <span style="color:var(--muted)">+${rows.length - 8} more</span>` : ""}
+      </div>`).join("")
+    : `<div style="color:var(--muted)">Not cited in any ledger rows yet.</div>`;
+
+  paneEl.innerHTML = `<div class="auditor-split">
+    <div class="preview-col">
+      <div class="preview-bar">
+        <div class="segmented">
+          <button type="button" class="${state.previewTab === "file" ? "active" : ""}" onclick="setPreviewTab('file')">Original ${esc(ext.toUpperCase() || "file")}</button>
+          <button type="button" class="${state.previewTab === "ocr" ? "active" : ""}" onclick="setPreviewTab('ocr')">Extracted text (${esc(Number(doc.text_chars || 0).toLocaleString())})</button>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center">
+          ${det.sha_status === "verified" ? `<a class="link-btn" href="${esc(det.file_url)}" target="_blank" rel="noopener">Open in new tab</a>` : ""}
+          ${statusPill("SHA-256: " + det.sha_status, shaTone)}
+        </div>
+      </div>
+      <div class="preview-stage">${stageHtml}</div>
+    </div>
+
+    <form class="form-col" onsubmit="saveDocAudit(event)">
+      <div>
+        <h3 class="tabular">${esc(doc.doc_id)}</h3>
+        <div style="color:var(--muted);font-size:13px;word-break:break-all">${esc(doc.original_filename)}</div>
+      </div>
+      <div class="field-grid">
+        <div class="field">
+          <label for="ed-review">Review status</label>
+          <select id="ed-review">${statusEnum.map(s => `<option value="${esc(s)}" ${s === doc.review_status ? "selected" : ""}>${esc(s)}</option>`).join("")}</select>
+        </div>
+        <div class="field">
+          <label for="ed-date">Document date (YYYY-MM-DD)</label>
+          <input id="ed-date" type="text" placeholder="YYYY-MM-DD" value="${esc(doc.document_date || "")}">
+        </div>
+        <div class="field">
+          <label for="ed-source">Source</label>
+          <select id="ed-source">${sourceEnum.map(s => `<option value="${esc(s)}" ${s === doc.source ? "selected" : ""}>${esc(s)}</option>`).join("")}</select>
+        </div>
+        <div class="field">
+          <label for="ed-doctype">Document type</label>
+          <input id="ed-doctype" type="text" value="${esc(doc.doc_type || "")}">
+        </div>
+        <div class="field">
+          <label for="ed-pstart">Period start</label>
+          <input id="ed-pstart" type="text" placeholder="YYYY-MM-DD" value="${esc(doc.period_start || "")}">
+        </div>
+        <div class="field">
+          <label for="ed-pend">Period end</label>
+          <input id="ed-pend" type="text" placeholder="YYYY-MM-DD" value="${esc(doc.period_end || "")}">
+        </div>
+        <div class="field">
+          <label for="ed-loans">Loan IDs</label>
+          <input id="ed-loans" type="text" placeholder="LOAN-01;LOAN-02" value="${esc(doc.loan_ids || "")}">
+        </div>
+        <div class="field">
+          <label for="ed-tags">Tags</label>
+          <input id="ed-tags" type="text" placeholder="backlog;ecf" value="${esc(doc.tags || "")}">
+        </div>
+        <div class="field full">
+          <label for="ed-notes">Audit notes</label>
+          <textarea id="ed-notes">${esc(doc.notes || "")}</textarea>
+        </div>
+      </div>
+      <div class="form-actions">
+        <div style="display:flex;gap:6px">
+          <button type="button" class="btn" onclick="quickVerifyDoc('cataloged')">Mark cataloged</button>
+          <button type="button" class="btn" onclick="quickVerifyDoc('verified')">Mark verified</button>
+        </div>
+        <button type="submit" class="btn btn-primary">Save changes</button>
+      </div>
+      <div class="citations-box">
+        <h3>Ledger citations</h3>
+        ${citationsHtml}
+        <div style="margin-top:8px;color:var(--muted);word-break:break-all" class="tabular">SHA-256: ${esc(doc.sha256 || "Missing")}</div>
+      </div>
+    </form>
+  </div>`;
+}
+
+function setDocTypeFilter(t) {
+  state.docTypeFilter = t;
+  renderDocQueue();
+}
+
+function stepDoc(delta, rawOnly) {
+  const list = sortedFilteredDocs();
+  if (!list.length) return;
+  let idx = list.findIndex(x => x.doc_id === state.selectedDocId);
+  for (let n = 0; n < list.length; n++) {
+    idx = idx < 0 ? (delta > 0 ? 0 : list.length - 1) : (idx + delta + list.length) % list.length;
+    if (!rawOnly || (list[idx].review_status || "raw").toLowerCase() === "raw") break;
+    if (n === list.length - 1) { showBanner("ok", "No raw documents left in this filter", []); return; }
+  }
+  const target = list[idx];
+  loadDocDetail(target.doc_id).then(() => {
+    const item = document.querySelector(`#doc-queue-list .queue-item[data-doc="${CSS.escape(target.doc_id)}"]`);
+    if (item) item.scrollIntoView({ block: "nearest" });
+  });
+}
+
+function onGlobalKey(ev) {
+  if (state.mode === "household" || state.tab !== "evidence" || ev.metaKey || ev.ctrlKey || ev.altKey) return;
+  const t = ev.target;
+  if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT" || t.isContentEditable)) return;
+  const k = ev.key.toLowerCase();
+  if (k === "j" || ev.key === "ArrowDown") { ev.preventDefault(); stepDoc(1, false); }
+  else if (k === "k" || ev.key === "ArrowUp") { ev.preventDefault(); stepDoc(-1, false); }
+  else if (k === "r") { ev.preventDefault(); stepDoc(1, true); }
+}
+
+function defaultLoanId(loans) {
+  const pick = loans.find(l => l.active && l.tracked_months) || loans.find(l => l.tracked_months) || loans.find(l => l.active) || loans[0];
+  return pick ? pick.loan_id : "";
+}
+
+const ALERT_LABELS = {
+  PAYMENT_ANOMALY: "Payment anomalies",
+  PAYMENT_TRACKER_MISMATCH: "Payments vs PSLF tracker",
+  STATUS_TRACKER_MISMATCH: "Status history vs PSLF tracker",
+  PSLF_NSLDS_MISMATCH: "NSLDS vs PSLF tracker",
+  PSLF_MOHELA_FSA_MISMATCH: "MOHELA vs FSA",
+  NSLDS_DIFF: "NSLDS changed since last snapshot",
+  DATA_INTEGRITY: "Data integrity",
+};
+
+function renderAlertGroups(alerts, emptyText) {
+  if (!alerts.length) return `<div class="empty-row">${esc(emptyText)}</div>`;
+  const groups = [];
+  const byKey = {};
+  for (const a of alerts) {
+    const key = (a.borrower || "") + "|" + a.category;
+    if (!byKey[key]) {
+      byKey[key] = { borrower: a.borrower, category: a.category, items: [], critical: false };
+      groups.push(byKey[key]);
+    }
+    byKey[key].items.push(a);
+    if (a.severity === "CRITICAL") byKey[key].critical = true;
+  }
+  groups.sort((x, y) => (y.critical - x.critical));
+  return groups.map(g => {
+    const label = ALERT_LABELS[g.category] || g.category;
+    const sev = g.critical ? "CRITICAL" : "WARNING";
+    return `<details class="alert-group" ${g.critical || g.items.length <= 2 ? "open" : ""}>
+      <summary>
+        ${statusPill(sev, g.critical ? "crit" : "warn")}
+        <span class="alert-group-title">${g.borrower ? esc(g.borrower) + " / " : ""}${esc(label)}</span>
+        <span class="alert-group-count">${g.items.length} alert${g.items.length === 1 ? "" : "s"}</span>
+      </summary>
+      ${g.items.map(a => `<div class="alert-row">
+        ${a.severity === "CRITICAL" ? statusPill("CRITICAL", "crit") : ""}
+        <span>${esc(a.message)}</span>
+      </div>`).join("")}
+    </details>`;
+  }).join("");
+}
+
+function daysUntil(iso) {
+  const d = new Date(iso + "T00:00:00");
+  if (isNaN(d)) return null;
+  const now = new Date();
+  now.setHours(0, 0, 0, 0);
+  return Math.round((d - now) / 86400000);
+}
+
+function renderAttention(d) {
+  const k = d.summary.kpis;
+  const items = [];
+  const deadlines = [];
+  for (const dp of (d.summary.all_disputes || [])) {
+    const st = (dp.status || "open").toLowerCase();
+    if (dp.next_followup_date && !["resolved", "closed", "withdrawn"].includes(st)) {
+      deadlines.push({ date: dp.next_followup_date, what: `${dp.dispute_id} follow-up (${dp.agency})`, docs: dp.evidence_doc_ids });
+    }
+  }
+  for (const c of (d.summary.communications || [])) {
+    if (c.followup_due_date) {
+      deadlines.push({ date: c.followup_due_date, what: `${c.counterparty} ${c.reference_number ? "#" + c.reference_number : ""}: ${c.summary || ""}`, docs: c.evidence_doc_ids });
+    }
+  }
+  deadlines.sort((a, b) => (a.date < b.date ? -1 : 1));
+  for (const dl of deadlines) {
+    const n = daysUntil(dl.date);
+    const tone = n == null ? "muted" : (n < 0 ? "crit" : (n <= 45 ? "warn" : "info"));
+    const when = n == null ? "" : (n < 0 ? `${-n} days overdue` : `in ${n} days`);
+    items.push(`<div class="attn-item">${statusPill(dl.date, tone)} <span class="attn-when">${esc(when)}</span> <span>${esc(dl.what)}</span> <span class="attn-docs">${renderDocLinks(dl.docs)}</span></div>`);
+  }
+  if (k.discrepancy_month_rows) {
+    items.push(`<div class="attn-item">${statusPill(k.discrepancy_month_rows + " months", "crit")} <span>PSLF months with a discrepancy (${k.buyback_candidate_rows} buyback candidates)</span> <button type="button" class="link-btn" onclick="selectTab('pslf')">Open grid</button></div>`);
+  }
+  const unconfirmed = (d.payments || []).filter(p => (p.bank_confirmed || "").toLowerCase() !== "yes" && Number(p.amount_paid || 0) > 0).length;
+  if (unconfirmed) {
+    items.push(`<div class="attn-item">${statusPill(unconfirmed + " payments", "warn")} <span>paid but not yet matched to a bank statement</span> <button type="button" class="link-btn" onclick="showPayments('unconfirmed')">Show</button></div>`);
+  }
+  if (k.unreviewed_raw_documents) {
+    items.push(`<div class="attn-item">${statusPill(k.unreviewed_raw_documents + " documents", "warn")} <span>still raw (not reviewed)</span> <button type="button" class="link-btn" onclick="showRawDocs()">Review</button></div>`);
+  }
+  for (const l of (d.summary.loans || [])) {
+    if (l.active && l.nslds_matched_months != null && l.tracked_months && l.nslds_matched_months !== l.fsa_qualifying) {
+      items.push(`<div class="attn-item">${statusPill(l.loan_id, "warn")} <span>Your tracker counts ${l.fsa_qualifying} FSA-qualifying months; the latest NSLDS export shows ${l.nslds_matched_months}.</span></div>`);
+    }
+  }
+  if (!items.length) return "";
+  return `<section class="panel">
+    <div class="panel-header"><h2>Needs attention</h2></div>
+    ${items.join("")}
+    ${deadlines.length ? "" : `<div class="attn-note">No follow-up dates are recorded. Add <code>followup_due_date</code> in communications_log.csv or <code>next_followup_date</code> in disputes_log.csv to see deadlines here.</div>`}
+  </section>`;
+}
+
+function showPayments(filter) {
+  state.pmtFilter = filter;
+  selectTab("payments");
+}
+
+function showRawDocs() {
+  state.docFilterStatus = "raw";
+  selectTab("evidence");
+}
+
+function pslfCountsLabel(k) {
+  return k.max_nslds_matched_active == null ? "NSLDS: no export yet" : `NSLDS shows ${k.max_nslds_matched_active} for active loans`;
+}
+
+function setPmtFilter(f) {
+  state.pmtFilter = f;
+  renderPaymentsView();
+}
+
 document.querySelectorAll("#borrower-tabs button").forEach(btn => {
   btn.addEventListener("click", () => selectTab(btn.dataset.tab));
 });
@@ -1220,6 +1623,7 @@ document.getElementById("btn-refresh").addEventListener("click", async () => {
 });
 
 document.getElementById("btn-verify").addEventListener("click", () => runAction("verify", {}));
+document.addEventListener("keydown", onGlobalKey);
 
 (async function init() {
   try {

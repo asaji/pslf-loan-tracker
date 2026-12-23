@@ -259,16 +259,21 @@ def infer_document_date_with_source(path: Path, text: str) -> tuple[str, str]:
             pass
 
     # 5. Date near top of text (e.g., Statement Date, Date:, Month DD, YYYY, MM/DD/YYYY)
+    # Skip labels that name a date other than the document's own (form expiration, payment due,
+    # "valid through"), and anything after today: those are never the document date.
     head = text[:2500]
-    m = re.search(
-        r"(?:Statement Date|Date|Letter Date|Generated|As of)\s*[:\-]?\s*"
+    today = dt.date.today().isoformat()
+    for m in re.finditer(
+        r"\b(?:Statement Date|Date|Letter Date|Generated|As of)\b\s*[:\-]?\s*"
         r"((?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)[a-z]*\.?\s+\d{1,2},?\s+20\d{2}|\d{1,2}/\d{1,2}/20\d{2})",
         head,
         re.IGNORECASE,
-    )
-    if m:
+    ):
+        before = head[max(0, m.start() - 24) : m.start()].lower()
+        if re.search(r"(expir|exp\.|omb|due|valid|through|thru|effective)\s*$", before):
+            continue
         parsed = _parse_flexible_date(m.group(1))
-        if parsed:
+        if parsed and parsed <= today:
             return parsed, "text"
 
     return "", "not_found"

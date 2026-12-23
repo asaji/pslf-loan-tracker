@@ -391,6 +391,7 @@ def reconcile_all(root: Path | None = None) -> dict[str, Any]:
 
     # 2. Payment ledger anomalies & cross-check against pslf_monthly_tracker.csv
     payment_anomalies: list[dict[str, str]] = []
+    payment_anomaly_groups: dict[tuple[str, ...], dict[str, Any]] = {}
     payment_tracker_groups: dict[tuple[str, str], tuple[list[str], list[str]]] = {}
     for p in payments:
         reasons: list[str] = []
@@ -409,13 +410,19 @@ def reconcile_all(root: Path | None = None) -> dict[str, Any]:
             item = dict(p)
             item["anomaly_reasons"] = "; ".join(reasons)
             payment_anomalies.append(item)
-            alerts.append(
-                {
-                    "severity": "WARNING",
-                    "category": "PAYMENT_ANOMALY",
-                    "message": f"Payment {p.get('payment_id', '')} ({p.get('payment_date', '')}, {p.get('loan_id', '')}): {item['anomaly_reasons']}",
-                }
-            )
+            # Group alerts by (loan, reasons) so 20 months of the same problem read as one alert.
+            # paid_less_than_billed carries amounts, so it stays per payment.
+            group_key = (p.get("loan_id", ""), item["anomaly_reasons"])
+            if "paid_less_than_billed" in item["anomaly_reasons"]:
+                group_key = group_key + (p.get("payment_id", ""),)
+            g = payment_anomaly_groups.setdefault(group_key, {"months": [], "pids": [], "undated": 0})
+            ym = (p.get("payment_date") or p.get("due_date") or "")[:7]
+            if re.match(r"^\d{4}-(0[1-9]|1[0-2])$", ym):
+                g["months"].append(ym)
+            else:
+                g["undated"] += 1
+            if p.get("payment_id"):
+                g["pids"].append(p["payment_id"])
 
         # Cross-check payment against matching pslf_monthly_tracker row(s)
         bp = p.get("billing_period", "")
@@ -458,6 +465,23 @@ def reconcile_all(root: Path | None = None) -> dict[str, Any]:
                     g_months.append(pay_ym)
                     if p.get("payment_id"):
                         g_pids.append(p["payment_id"])
+
+    for gkey, g in payment_anomaly_groups.items():
+        lid, reasons = gkey[0], gkey[1]
+        n = len(g["pids"]) or (len(g["months"]) + g["undated"])
+        when = _month_ranges(g["months"]) if g["months"] else "undated"
+        if g["undated"] and g["months"]:
+            when += f", {g['undated']} undated"
+        alerts.append(
+            {
+                "severity": "WARNING",
+                "category": "PAYMENT_ANOMALY",
+                "message": (
+                    f"Loan {lid or '(no loan)'}: {n} payment(s) with {reasons} in {when}"
+                    f" (payments: {', '.join(g['pids'])})."
+                ),
+            }
+        )
 
     for (lid, c_reason), (g_months, g_pids) in sorted(payment_tracker_groups.items()):
         pid_note = f" (payments: {', '.join(sorted(set(g_pids)))})" if g_pids else ""
@@ -596,6 +620,8 @@ def reconcile_all(root: Path | None = None) -> dict[str, Any]:
     alerts.sort(key=lambda a: (sev_rank.get(a["severity"], 9), a["category"], a["message"]))
 
     max_fsa_qual = max((l["fsa_qualifying"] for l in loan_summaries), default=0)
+    active_nslds = [l["nslds_matched_months"] for l in loan_summaries if l["active"] and l["nslds_matched_months"] is not None]
+    max_nslds_active = max(active_nslds) if active_nslds else None
     max_exp_qual = max((l["expected_qualifying"] + l["expected_needs_ecf"] for l in loan_summaries), default=0)
 
     return {
@@ -607,6 +633,7 @@ def reconcile_all(root: Path | None = None) -> dict[str, Any]:
             "total_active_interest": round(total_active_interest, 2),
             "total_active_balance": round(total_active_principal + total_active_interest, 2),
             "max_fsa_qualifying": max_fsa_qual,
+            "max_nslds_matched_active": max_nslds_active,
             "max_expected_qualifying_incl_uncertified": max_exp_qual,
             "discrepancy_month_rows": len(discrepant_months),
             "buyback_candidate_rows": len(buyback_months),
